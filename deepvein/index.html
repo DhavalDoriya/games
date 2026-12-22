@@ -1,0 +1,2392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>DEEPVEIN — Endless Digging Adventure</title>
+<style>
+  :root {
+    --ink: #1c2233;
+    --ink-soft: #52607a;
+    --card: #ffffff;
+    --card-bg: #f3f7ff;
+    --border: #d7e1f5;
+    --gold: #ffbe2e;
+    --gold-dark: #c98200;
+    --mint: #2ad18b;
+    --mint-dark: #15945f;
+    --sky: #3ec6ff;
+    --sky-dark: #168ac4;
+    --purple: #9b6dff;
+    --purple-dark: #693ac7;
+    --coral: #ff6b6b;
+    --shadow: 0 12px 30px rgba(18, 28, 56, 0.24);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    overflow: hidden;
+    background: #1b2440;
+    color: var(--ink);
+    font-family: 'Nunito', ui-rounded, 'SF Pro Rounded', ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .game-shell {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  canvas#game {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  /* Start Screen hides in-game UI cleanly */
+  .game-shell.title-mode .hud-top,
+  .game-shell.title-mode .sub-hud,
+  .game-shell.title-mode .dock,
+  .game-shell.title-mode .dpad {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .title-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: max(36px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgba(16, 28, 56, 0.08) 0%, rgba(16, 28, 56, 0) 45%, rgba(16, 24, 48, 0.42) 100%);
+    pointer-events: none;
+    z-index: 40;
+  }
+  .title-overlay.hidden { display: none; }
+  .title-top {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .title-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--gold-dark);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    padding: 5px 14px;
+    border-radius: 999px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+  }
+  .title-logo {
+    margin: 0;
+    font-size: clamp(44px, 10vw, 68px);
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    color: #fff;
+    text-shadow: 0 6px 0 #d97706, 0 12px 28px rgba(15, 23, 42, 0.35);
+    line-height: 1;
+  }
+  .title-sub {
+    margin: 2px 0 0;
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 2px 8px rgba(15, 23, 42, 0.45);
+  }
+  .title-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 340px;
+    pointer-events: auto;
+  }
+  .play-cta {
+    width: 100%;
+    border: 3px solid #fff;
+    border-radius: 999px;
+    padding: 16px 32px;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: #fff;
+    background: linear-gradient(180deg, #4df0a8, #12b870);
+    box-shadow: 0 7px 0 #0c824e, 0 16px 36px rgba(10, 20, 40, 0.38);
+    cursor: pointer;
+    animation: ctaFloat 2.2s ease-in-out infinite;
+    transition: transform 0.08s ease;
+  }
+  @keyframes ctaFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+  .play-cta:active { animation: none; transform: translateY(4px); box-shadow: 0 2px 0 #0c824e; }
+  .title-actions {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+  }
+  .title-mini-btn {
+    flex: 1;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 0 rgba(15, 23, 42, 0.25), 0 10px 20px rgba(10, 20, 40, 0.28);
+    transition: transform 0.08s ease;
+  }
+  .title-mini-btn.shop { background: linear-gradient(180deg, #ffd147, #ffa617); color: #362200; }
+  .title-mini-btn.skins { background: linear-gradient(180deg, #ff7ab8, #f2418b); }
+  .title-mini-btn:active { transform: translateY(3px); }
+  .title-hints {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .title-hints span {
+    background: rgba(20, 28, 52, 0.56);
+    backdrop-filter: blur(6px);
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.22);
+  }
+
+  /* Polished Bag Full / Trip Summary Stats */
+  .trip-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 4px 0 6px;
+  }
+  .trip-stat {
+    background: #f4f7ff;
+    border: 2px solid #dfe7f8;
+    border-radius: 16px;
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .trip-stat .ts-ic { font-size: 20px; }
+  .trip-stat .ts-val { font-size: 16px; font-weight: 900; color: var(--ink); }
+  .trip-stat .ts-lbl { font-size: 10px; font-weight: 800; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.04em; }
+
+  /* Full-width Top O2 Bar */
+  .top-o2-bar {
+    position: absolute;
+    top: max(6px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+    height: 20px;
+    background: rgba(20, 26, 44, 0.72);
+    border: 2px solid #fff;
+    border-radius: 999px;
+    overflow: hidden;
+    z-index: 11;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+  }
+  .top-o2-bar .air-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #2ad18b, #5eead4);
+    border-radius: 999px;
+    transition: width 0.12s linear, background 0.2s ease;
+  }
+  .top-o2-bar .air-fill.warn { background: linear-gradient(90deg, #ffbe2e, #ffdf6b); }
+  .top-o2-bar .air-fill.low  { background: linear-gradient(90deg, #ff5e62, #ff9966); }
+  .top-o2-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+    letter-spacing: 0.04em;
+    pointer-events: none;
+  }
+  .game-shell.title-mode .top-o2-bar { opacity: 0; pointer-events: none; }
+
+  /* Floating Top HUD */
+  .back-btn {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    z-index: 65;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(20, 26, 44, 0.78);
+    backdrop-filter: blur(8px);
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    color: #fff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.28);
+    transition: transform 0.15s ease, background 0.15s ease;
+    pointer-events: auto;
+  }
+  .back-btn:hover {
+    background: rgba(20, 26, 44, 0.94);
+    transform: translateY(-1px);
+  }
+  .back-btn:active {
+    transform: scale(0.96);
+  }
+
+  .hud-top {
+    position: absolute;
+    top: calc(max(6px, env(safe-area-inset-top)) + 26px);
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .hud-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: center;
+    pointer-events: auto;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 2px solid #fff;
+    border-radius: 999px;
+    padding: 5px 11px 5px 7px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chip-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .chip-icon.gold  { background: linear-gradient(135deg, #ffd859, #ff9d1c); }
+  .chip-icon.bag   { background: linear-gradient(135deg, #c084fc, #8b5cf6); }
+  .chip-icon.depth { background: linear-gradient(135deg, #56d6ff, #1f9de0); }
+  .chip-icon.air   { background: linear-gradient(135deg, #4ae8b0, #16b87f); }
+
+  .o2-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 78px;
+  }
+  .o2-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 900;
+    color: var(--ink-soft);
+    line-height: 1;
+  }
+  .o2-meta .o2-lv { color: var(--mint-dark); }
+  .air-track {
+    width: 100%;
+    height: 8px;
+    background: #e2eaf7;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid #cdd8ee;
+  }
+  .air-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #2ad18b, #5eead4);
+    border-radius: 999px;
+    transition: width 0.12s linear, background 0.2s ease;
+  }
+  .air-fill.warn { background: linear-gradient(90deg, #ffbe2e, #ffdf6b); }
+  .air-fill.low  { background: linear-gradient(90deg, #ff5e62, #ff9966); }
+
+  .sound-pill {
+    pointer-events: auto;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
+    font-size: 16px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .sound-pill:active { transform: scale(0.92); }
+
+  .sub-hud {
+    position: absolute;
+    top: calc(max(6px, env(safe-area-inset-top)) + 72px);
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    pointer-events: none;
+    z-index: 9;
+    white-space: nowrap;
+  }
+  .sub-pill {
+    background: rgba(24, 30, 48, 0.76);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.18);
+  }
+  .sub-pill.goal {
+    background: rgba(255, 190, 46, 0.94);
+    color: #362200;
+    border-color: #fff;
+  }
+
+  .toast {
+    position: absolute;
+    top: calc(max(10px, env(safe-area-inset-top)) + 84px);
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px) scale(0.95);
+    background: #fff;
+    color: var(--ink);
+    border: 3px solid var(--gold);
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 60;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+
+  /* Left-Side Vertical Dock (keeps center open & D-Pad on right) */
+  .dock {
+    position: absolute;
+    left: max(10px, env(safe-area-inset-left));
+    bottom: max(14px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 6px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    border: 2px solid #fff;
+    border-radius: 22px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28);
+    z-index: 12;
+  }
+
+  .dock-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: 56px;
+    height: 50px;
+    border: none;
+    border-radius: 15px;
+    color: #fff;
+    font-weight: 900;
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: transform 0.08s ease;
+    padding: 0 4px;
+  }
+  .dock-btn .ic { font-size: 19px; line-height: 1; }
+  .dock-btn:active:not(:disabled) { transform: translateY(3px); }
+  .dock-btn:disabled { opacity: 0.55; cursor: default; }
+  .dock-btn:focus-visible { outline: 3px solid #1c2233; outline-offset: 2px; }
+
+  .dock-btn.ping  { background: linear-gradient(180deg, #56d6ff, #1da4e6); box-shadow: 0 4px 0 #137cb0; }
+  .dock-btn.shop  { background: linear-gradient(180deg, #ffd147, #ffa617); box-shadow: 0 4px 0 #cf7d00; color: #362200; }
+  .dock-btn.skins { background: linear-gradient(180deg, #ff7ab8, #f2418b); box-shadow: 0 4px 0 #bd2463; }
+  .dock-btn.book  { background: linear-gradient(180deg, #b58cff, #7f52f5); box-shadow: 0 4px 0 #5b32c4; }
+  .dock-btn.home  { background: linear-gradient(180deg, #4ae8a8, #19b879); box-shadow: 0 4px 0 #0f8a58; }
+
+  .badge-dot {
+    position: absolute;
+    top: -4px; right: -4px;
+    width: 15px; height: 15px;
+    border-radius: 50%;
+    background: var(--coral);
+    border: 2px solid #fff;
+    display: none;
+    animation: pop 1.1s infinite ease-in-out;
+  }
+  .badge-dot.show { display: block; }
+  @keyframes pop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
+
+  /* On-Screen Touch/Click D-Pad (visible on all screens) */
+  .dpad {
+    position: absolute;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 82px);
+    display: grid;
+    grid-template-columns: repeat(3, 46px);
+    grid-template-rows: repeat(3, 46px);
+    gap: 4px;
+    z-index: 11;
+  }
+  .dp-btn {
+    border: 2px solid rgba(255,255,255,0.92);
+    border-radius: 14px;
+    background: rgba(255,255,255,0.74);
+    backdrop-filter: blur(6px);
+    color: var(--ink);
+    font-size: 18px;
+    font-weight: 900;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+    display: flex; align-items: center; justify-content: center;
+    padding: 0;
+  }
+  .dp-btn:active { background: #fff; transform: scale(0.92); }
+  .dp-up { grid-column: 2; grid-row: 1; }
+  .dp-left { grid-column: 1; grid-row: 2; }
+  .dp-right { grid-column: 3; grid-row: 2; }
+  .dp-down { grid-column: 2; grid-row: 3; }
+
+  /* Bottom-Sheet Modals */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(16, 22, 42, 0.6);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px;
+    z-index: 60;
+  }
+  .overlay.show { display: flex; }
+  @media (min-width: 700px) { .overlay { align-items: center; } }
+
+  .sheet {
+    background: var(--card-bg);
+    border: 3px solid #fff;
+    border-radius: 26px;
+    width: 100%;
+    max-width: 680px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(10, 16, 36, 0.45);
+    animation: slideUp 0.18s ease-out;
+  }
+  @keyframes slideUp { from { transform: translateY(24px); opacity: 0.7; } to { transform: translateY(0); opacity: 1; } }
+
+  .sheet-head {
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: #fff;
+  }
+  .sheet-head.shop  { background: linear-gradient(135deg, #ffb72b, #ff8533); }
+  .sheet-head.skins { background: linear-gradient(135deg, #ff7ab8, #a855f7); }
+  .sheet-head.book  { background: linear-gradient(135deg, #9b6dff, #6366f1); }
+
+  .sheet-head h2 { margin: 0; font-size: 19px; font-weight: 900; }
+  .sheet-head p  { margin: 2px 0 0; font-size: 12px; font-weight: 700; opacity: 0.92; }
+
+  .close-btn {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.85);
+    background: rgba(255,255,255,0.22);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 900;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .close-btn:hover { background: rgba(255,255,255,0.35); }
+
+  .sheet-body {
+    padding: 13px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .up-card {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    padding: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .up-card.affordable {
+    border-color: var(--gold);
+    box-shadow: 0 6px 16px rgba(255, 190, 46, 0.28);
+  }
+  .up-card.locked {
+    background: #eef2fb;
+    border-style: dashed;
+    opacity: 0.78;
+  }
+  .home-banner {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #fff5d6, #ffe399);
+    border: 2px solid #ffbe2e;
+    border-radius: 18px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .home-banner-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .home-banner-title { font-size: 16px; font-weight: 900; color: var(--ink); }
+  .home-banner-sub { font-size: 11px; font-weight: 800; color: var(--gold-dark); }
+  .up-top { display: flex; align-items: center; gap: 9px; }
+  .up-ic {
+    width: 42px; height: 42px;
+    border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 21px; flex-shrink: 0;
+  }
+  .up-title { font-size: 14px; font-weight: 900; color: var(--ink); }
+  .up-preview { font-size: 11px; font-weight: 800; color: var(--sky-dark); }
+
+  .pips { display: flex; gap: 3px; flex-wrap: wrap; }
+  .pip { width: 11px; height: 6px; border-radius: 999px; background: #e1e8f5; }
+  .pip.on { background: linear-gradient(90deg, #ffbe2e, #ff9914); }
+
+  .buy-btn {
+    border: none;
+    border-radius: 13px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    background: linear-gradient(180deg, #3de09a, #1eb877);
+    color: #fff;
+    box-shadow: 0 3px 0 #128554;
+  }
+  .buy-btn:active:not(:disabled) { transform: translateY(2px); }
+  .buy-btn:disabled { background: #d8e1f0; color: #7c89a3; box-shadow: none; cursor: default; }
+  .buy-btn.equip { background: linear-gradient(180deg, #56d6ff, #1da4e6); box-shadow: 0 3px 0 #137cb0; }
+  .buy-btn.equipped { background: #e8f0ff; color: #365080; box-shadow: none; cursor: default; }
+
+  .skin-swatch {
+    width: 46px; height: 46px;
+    border-radius: 14px;
+    border: 2px solid #fff;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.14);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .skin-dot {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 4px solid #fff;
+  }
+
+  .codex-card {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    padding: 11px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .codex-card.locked { background: #edf1fa; opacity: 0.72; }
+  .codex-ic {
+    width: 40px; height: 40px;
+    border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 21px; flex-shrink: 0;
+  }
+  .codex-name { font-size: 13px; font-weight: 900; color: var(--ink); }
+  .codex-lore { font-size: 11px; color: var(--ink-soft); margin: 2px 0 4px; line-height: 1.35; }
+  .codex-bonus {
+    display: inline-block;
+    font-size: 10px; font-weight: 800;
+    color: #0f7a50; background: #dcfce7;
+    padding: 2px 7px; border-radius: 999px;
+  }
+
+  .sheet-foot {
+    padding: 11px 16px;
+    background: #fff;
+    border-top: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .sell-btn {
+    border: none;
+    border-radius: 13px;
+    padding: 9px 16px;
+    background: linear-gradient(180deg, #ffd147, #ffa617);
+    color: #362200;
+    font-size: 13px;
+    font-weight: 900;
+    box-shadow: 0 3px 0 #cf7d00;
+    cursor: pointer;
+  }
+  .sell-btn:active:not(:disabled) { transform: translateY(2px); }
+  .sell-btn:disabled { opacity: 0.5; cursor: default; }
+
+  @media (max-width: 500px) {
+    .chip { font-size: 12px; padding: 4px 9px 4px 6px; }
+    .o2-wrap { min-width: 62px; }
+    .dock-btn { min-width: 54px; height: 50px; font-size: 9px; padding: 0 6px; }
+    .sheet-body { grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="game-shell title-mode" id="gameShell">
+  <canvas id="game"></canvas>
+
+  <!-- Start / Title Screen (open center shows character & world!) -->
+  <div class="title-overlay" id="titleOverlay">
+    <div class="title-top">
+      <div class="title-badge">ENDLESS DIGGING ADVENTURE</div>
+      <h1 class="title-logo">DEEPVEIN</h1>
+      <p class="title-sub">Dig deep, find glowing treasures &amp; upgrade!</p>
+    </div>
+    <div class="title-bottom">
+      <div class="title-actions">
+        <button class="title-mini-btn shop" id="titleShopBtn">🛠️ SHOP</button>
+        <button class="title-mini-btn skins" id="titleSkinsBtn">👕 SKINS</button>
+      </div>
+      <button class="play-cta" id="startBtn">▶ PLAY</button>
+      <div class="title-hints">
+        <span>👆 Swipe / D-Pad</span>
+        <span>⌨️ WASD / Arrows</span>
+        <span>📡 Ping</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back to Game Arcade -->
+  <a class="back-btn" href="../index.html" aria-label="Back to Games">&larr; Games</a>
+
+  <!-- Full-width Top O2 Bar -->
+  <div class="top-o2-bar" id="topO2Bar">
+    <div class="air-fill" id="airFill"></div>
+    <div class="top-o2-text" id="topO2Text">💨 O₂ Lv1 · 100%</div>
+  </div>
+
+  <div class="hud-top">
+    <div class="hud-cluster">
+      <div class="chip"><span class="chip-icon gold">🪙</span><span id="goldVal">0</span></div>
+      <div class="chip"><span class="chip-icon bag">🎒</span><span id="bagVal">0/12</span></div>
+      <div class="chip"><span class="chip-icon depth">⬇️</span><span id="depthVal">0m</span></div>
+    </div>
+    <button class="sound-pill" id="soundBtn" aria-label="Toggle Sound">🔊</button>
+  </div>
+
+  <div class="sub-hud">
+    <div class="sub-pill" id="biomePill">☀️ Sunny Meadow · 0m</div>
+    <div class="sub-pill goal" id="goalPill">🎯 Goal: 25m</div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <div class="dpad" aria-label="Direction pad">
+    <button class="dp-btn dp-up" data-dir="0,-1" aria-label="Up">▲</button>
+    <button class="dp-btn dp-left" data-dir="-1,0" aria-label="Left">◀</button>
+    <button class="dp-btn dp-right" data-dir="1,0" aria-label="Right">▶</button>
+    <button class="dp-btn dp-down" data-dir="0,1" aria-label="Down">▼</button>
+  </div>
+
+  <nav class="dock" aria-label="Game actions">
+    <button class="dock-btn ping"  id="sonarBtn"><span class="ic">📡</span><span id="sonarLbl">PING</span></button>
+    <button class="dock-btn shop"  id="shopBtn" style="display:none;"><span class="ic">🛠️</span><span>SHOP</span><span class="badge-dot" id="shopBadge"></span></button>
+    <button class="dock-btn skins" id="skinsBtn" style="display:none;"><span class="ic">👕</span><span>SKINS</span></button>
+    <button class="dock-btn book"  id="bookBtn"><span class="ic">📖</span><span>BOOK</span></button>
+    <button class="dock-btn home"  id="homeBtn"><span class="ic">🏠</span><span>HOME</span></button>
+  </nav>
+
+  <!-- Gear Shop -->
+  <div class="overlay" id="shopOverlay" role="dialog" aria-modal="true" aria-label="Gear Shop">
+    <div class="sheet">
+      <div class="sheet-head shop">
+        <div>
+          <h2>🛠️ Gear Shop</h2>
+          <p>9 upgrades to power up your endless adventure!</p>
+        </div>
+        <button class="close-btn" id="closeShopBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="sheet-body" id="upgradeGrid"></div>
+      <div class="sheet-foot">
+        <span style="font-size: 15px; font-weight: 900; color: var(--gold-dark);" id="shopGold">🪙 0</span>
+        <button class="sell-btn" id="sellAllBtn">Sell Bag Gems</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skins Locker -->
+  <div class="overlay" id="skinsOverlay" role="dialog" aria-modal="true" aria-label="Skins Locker">
+    <div class="sheet">
+      <div class="sheet-head skins">
+        <div>
+          <h2>👕 Explorer Skins</h2>
+          <p>Unlock colorful outfits with gold or by digging deeper!</p>
+        </div>
+        <button class="close-btn" id="closeSkinsBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="sheet-body" id="skinsGrid"></div>
+      <div class="sheet-foot">
+        <span style="font-size: 15px; font-weight: 900; color: var(--gold-dark);" id="skinsGold">🪙 0</span>
+        <span style="font-size: 12px; font-weight: 800; color: var(--ink-soft);" id="skinsCount">1 / 8 unlocked</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Discovery Book -->
+  <div class="overlay" id="bookOverlay" role="dialog" aria-modal="true" aria-label="Discovery Book">
+    <div class="sheet">
+      <div class="sheet-head book">
+        <div>
+          <h2>📖 Discovery Book</h2>
+          <p id="bookSub">0 / 8 treasures found!</p>
+        </div>
+        <button class="close-btn" id="closeBookBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="sheet-body" id="codexGrid"></div>
+      <div class="sheet-foot">
+        <span style="font-size: 13px; font-weight: 800; color: var(--ink-soft);" id="bestDepthTxt">Deepest: 0m</span>
+        <button class="sell-btn" style="background:linear-gradient(180deg,#b58cff,#7f52f5);color:#fff;box-shadow:0 3px 0 #5b32c4;" id="closeBookBtn2">Keep Exploring</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Return Home Modal -->
+  <div class="overlay" id="confirmHomeOverlay" role="dialog" aria-modal="true" aria-label="Return Home">
+    <div class="sheet" style="max-width: 360px;">
+      <div class="sheet-head shop">
+        <div>
+          <h2>🏠 Go Home?</h2>
+          <p>Your gems will be saved safely!</p>
+        </div>
+      </div>
+      <div style="padding: 18px; display: flex; flex-direction: column; gap: 12px; text-align: center;">
+        <div style="font-size: 14px; font-weight: 800; color: var(--ink-soft);">Return to the start screen and bank your loot?</div>
+        <div style="display:flex; gap:10px;">
+          <button class="buy-btn equipped" id="cancelHomeBtn" style="flex:1; cursor:pointer; padding:11px;">Keep Playing</button>
+          <button class="sell-btn" id="confirmHomeBtn" style="flex:1; padding:11px;">Yes, Go Home</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trip Complete / Bag Full Modal -->
+  <div class="overlay" id="tripOverlay" role="dialog" aria-modal="true" aria-label="Trip Summary">
+    <div class="sheet" style="max-width: 420px;">
+      <div class="sheet-head shop" id="tripHead">
+        <div>
+          <h2 id="tripTitle">🎒 Bag Full!</h2>
+          <p id="tripSub">Your backpack is packed with shiny gems!</p>
+        </div>
+      </div>
+      <div style="padding: 18px; display: flex; flex-direction: column; gap: 12px; text-align: center;">
+        <div style="font-size: 48px; line-height: 1;" id="tripIcon">🎒</div>
+        <div style="background: linear-gradient(135deg, #fff6d1, #ffe49c); border: 2px solid #ffbe2e; border-radius: 18px; padding: 10px 14px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+          <span style="font-size: 26px;">🪙</span>
+          <span id="tripBigCoin" style="font-size: 26px; font-weight: 900; color: var(--gold-dark); font-variant-numeric: tabular-nums;">+0</span>
+        </div>
+        <div class="trip-stats">
+          <div class="trip-stat">
+            <span class="ts-ic">💎</span>
+            <span class="ts-val" id="tripGems">0</span>
+            <span class="ts-lbl">Gems</span>
+          </div>
+          <div class="trip-stat" style="background:#fff9e6; border-color:#ffe49c;">
+            <span class="ts-ic">💰</span>
+            <span class="ts-val" id="tripValue" style="color:var(--gold-dark);">0</span>
+            <span class="ts-lbl">Total Coins</span>
+          </div>
+          <div class="trip-stat" style="background:#eaf7ff; border-color:#bfe7ff;">
+            <span class="ts-ic">⬇️</span>
+            <span class="ts-val" id="tripDepth" style="color:var(--sky-dark);">0m</span>
+            <span class="ts-lbl">Depth</span>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:2px;">
+          <button class="sell-btn" id="tripTopBtn" style="flex:1; min-width:140px; padding:13px 14px; font-size:15px;">▶ Start Again</button>
+          <button class="buy-btn equip" id="tripShopBtn" style="flex:1; min-width:140px; padding:13px 14px; font-size:15px;">🛠️ Upgrade (🪙 0)</button>
+        </div>
+        <button class="buy-btn equipped" id="tripKeepBtn" style="cursor:pointer; display:none; padding:10px;">Keep Digging</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const TILE = 48;
+  const WORLD_COLS = 64;
+  const HALF_COLS = WORLD_COLS >> 1;
+  const SAVE_KEY = 'deepvein-townhall-v4';
+  const STEPS_PER_LEVEL = 5;
+
+  function hash2(seed, x, y) {
+    let h = seed ^ (x * 374761393) ^ (y * 668265263);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+  }
+
+  // Biomes cycle endlessly with increasing Tier multipliers!
+  const BIOMES = [
+    { name: 'Sunny Soil',     emoji: '🌱', dirt: '#b07850', edge: '#c99166', dark: '#8f5c3a', bg: '#45302a' },
+    { name: 'Crystal Cave',   emoji: '💎', dirt: '#5c8aa8', edge: '#7ab0cf', dark: '#446d87', bg: '#223347' },
+    { name: 'Golden Ruins',   emoji: '🏛️', dirt: '#b89448', edge: '#d4b366', dark: '#947330', bg: '#382f1b' },
+    { name: 'Coral Volcano',  emoji: '🌋', dirt: '#b35c5c', edge: '#cf7c78', dark: '#8c3f41', bg: '#3b2126' },
+    { name: 'Starlight Deep', emoji: '✨', dirt: '#6850a6', edge: '#8a72cc', dark: '#4b3682', bg: '#231a40' },
+  ];
+
+  function biomeAt(depth) {
+    const band = Math.floor(Math.max(0, depth) / 35);
+    const base = BIOMES[band % BIOMES.length];
+    const tier = Math.floor(band / BIOMES.length) + 1;
+    return { ...base, tier, label: tier > 1 ? `${base.name} T${tier}` : base.name };
+  }
+
+  const ORES = {
+    coal:   { name: 'Pebble',   color: '#465266', hi: '#8596b0', value: 10,  hp: 1, shape: 'rock' },
+    copper: { name: 'Copper',   color: '#f08a3c', hi: '#ffd08a', value: 20,  hp: 1, shape: 'nugget' },
+    iron:   { name: 'Silver',   color: '#b8d4ed', hi: '#ffffff', value: 35,  hp: 2, shape: 'gem' },
+    quartz: { name: 'Aqua Gem', color: '#38e8ff', hi: '#e6fdff', value: 55,  hp: 2, shape: 'crystal' },
+    gold:   { name: 'Gold',     color: '#ffc928', hi: '#fff3a1', value: 95,  hp: 3, shape: 'star' },
+    ruby:   { name: 'Ruby',     color: '#ff477e', hi: '#ffb8cc', value: 165, hp: 3, shape: 'gem' },
+    aether: { name: 'Star Gem', color: '#b47aff', hi: '#f2e6ff', value: 290, hp: 4, shape: 'star' },
+  };
+
+  const RELICS = [
+    { id: 'coin',    emoji: '👑', name: 'Happy Crown Coin',  color: '#ffd65c', bg: '#fff5d1', minDepth: 4,   bonus: '+15% Gem Gold',     lore: 'A shiny coin left by ancient diggers!' },
+    { id: 'fossil',  emoji: '🐚', name: 'Magic Spiral Shell', color: '#ff9d3d', bg: '#ffe8d1', minDepth: 16,  bonus: '+1 Pick Power',     lore: 'Listen closely—it hums like the ocean.' },
+    { id: 'compass', emoji: '🧭', name: 'Starry Compass',     color: '#3ec6ff', bg: '#d6f4ff', minDepth: 32,  bonus: '+1 Light Circle',   lore: 'Its glowing arrow points toward treasure.' },
+    { id: 'tablet',  emoji: '📜', name: 'Sunny Map Scroll',   color: '#2ad18b', bg: '#d4fceb', minDepth: 52,  bonus: '+20% Air Tank',     lore: 'Warm drawings of cheerful underground caves.' },
+    { id: 'geode',   emoji: '🔮', name: 'Rainbow Geode',      color: '#ff6ea8', bg: '#ffe0ee', minDepth: 76,  bonus: '+25% Gem Gold',     lore: 'Sparkles with seven different colors!' },
+    { id: 'lens',    emoji: '🔍', name: 'Crystal Lens',       color: '#4de1ff', bg: '#daf9ff', minDepth: 105, bonus: '+2 Ping Range',     lore: 'Helps you peek right through solid rock.' },
+    { id: 'ember',   emoji: '🔥', name: 'Cozy Spark Stone',   color: '#ff6a38', bg: '#ffe1d6', minDepth: 135, bonus: '+1 Pick Power',     lore: 'Toasty warm like a campfire in your pocket.' },
+    { id: 'shard',   emoji: '🌟', name: 'Fallen Starlight',   color: '#9b6dff', bg: '#ebe0ff', minDepth: 175, bonus: '+30% Gem Gold',     lore: 'A twinkling piece of the night sky!' },
+  ];
+
+  const UPGRADES = [
+    { id: 'pick',    emoji: '⛏️', name: 'Pickaxe',     bg: '#fff0d6', base: 20, scale: 1.45, unlockHome: 1,  stat: (l) => `Power ${l} → ${l + 1}` },
+    { id: 'bag',     emoji: '🎒', name: 'Backpack',    bg: '#eee3ff', base: 18, scale: 1.42, unlockHome: 1,  stat: (l) => `Bag ${12 + (l - 1) * 6} → ${12 + l * 6}` },
+    { id: 'oxygen',  emoji: '💨', name: 'Air Tank',    bg: '#d6fceb', base: 25, scale: 1.46, unlockHome: 10, stat: (l) => `O₂ Lv ${l} → ${l + 1}` },
+    { id: 'lantern', emoji: '🔦', name: 'Lantern',     bg: '#fff9cc', base: 28, scale: 1.50, unlockHome: 20, stat: (l) => `Glow ${(3.5 + (l - 1) * 0.9).toFixed(1)} → ${(3.5 + l * 0.9).toFixed(1)}` },
+    { id: 'boots',   emoji: '👟', name: 'Boots',       bg: '#ffe2e2', base: 32, scale: 1.48, unlockHome: 30, stat: (l) => `Speed Lv ${l} → ${l + 1}` },
+    { id: 'sonar',   emoji: '📡', name: 'Ping',        bg: '#d9f4ff', base: 36, scale: 1.55, unlockHome: 40, stat: (l) => `Range ${7 + (l - 1) * 2} → ${7 + l * 2}` },
+    { id: 'magnet',  emoji: '🧲', name: 'Gem Magnet',  bg: '#ffe4ef', base: 45, scale: 1.58, unlockHome: 50, stat: (l) => `Pull Lv ${l} → ${l + 1}` },
+    { id: 'lucky',   emoji: '🍀', name: 'Lucky Charm', bg: '#e2fce9', base: 52, scale: 1.62, unlockHome: 60, stat: (l) => `Value +${(l - 1) * 10}% → +${l * 10}%` },
+    { id: 'drill',   emoji: '⚡', name: 'Drill Boost', bg: '#fff3d1', base: 60, scale: 1.65, unlockHome: 70, stat: (l) => `Crit ${Math.min(60, (l - 1) * 10)}% → ${Math.min(60, l * 10)}%` },
+  ];
+
+  const SKINS = [
+    { id: 'sky',     name: 'Sky Explorer',     body: '#3ec6ff', helmet: '#ffbe2e', lamp: '#fff9c4', cost: 0,    depth: 0 },
+    { id: 'berry',   name: 'Berry Miner',      body: '#ff7ab8', helmet: '#fff0f7', lamp: '#ffd6e7', cost: 150,  depth: 0 },
+    { id: 'sprout',  name: 'Emerald Sprout',   body: '#2ad18b', helmet: '#a3f7bf', lamp: '#fff9c4', cost: 350,  depth: 0 },
+    { id: 'knight',  name: 'Ruby Knight',      body: '#ff526c', helmet: '#e2e8f0', lamp: '#ffe68c', cost: 700,  depth: 0 },
+    { id: 'gold',    name: 'Golden Hero',      body: '#ffc928', helmet: '#ff9d1c', lamp: '#ffffff', cost: 1500, depth: 0 },
+    { id: 'aqua',    name: 'Aqua Diver',       body: '#0ea5e9', helmet: '#67e8f9', lamp: '#e0f2fe', cost: 0,    depth: 30 },
+    { id: 'galaxy',  name: 'Galaxy Kid',       body: '#8b5cf6', helmet: '#f472b6', lamp: '#fef08a', cost: 0,    depth: 70 },
+    { id: 'rainbow', name: 'Starlight Legend', body: '#a855f7', helmet: '#38bdf8', lamp: '#fde047', cost: 0,    depth: 120 },
+  ];
+
+  function homeState() {
+    const h = save.home;
+    if (!h || typeof h !== 'object') return { level: 1, step: 0 };
+    return { level: h.level || 1, step: h.step || 0 };
+  }
+  function homeCost(st) {
+    return Math.floor(45 * Math.pow(1.38, st.level - 1) * Math.pow(1.25, st.step));
+  }
+  function upState(id) {
+    const raw = save.upgrades[id];
+    if (typeof raw === 'number') return { level: raw, step: 0 };
+    return raw || { level: 1, step: 0 };
+  }
+  function upLevel(id) { return upState(id).level; }
+  function upStep(id)  { return upState(id).step; }
+  function upgradeCost(up, st) {
+    return Math.floor(up.base * Math.pow(up.scale, st.level - 1) * (1 + st.step * 0.25));
+  }
+  function isUnlocked(up) {
+    return (save.home?.level || 1) >= up.unlockHome;
+  }
+
+  function defaultUpgrades() {
+    const o = {};
+    for (const u of UPGRADES) o[u.id] = { level: 1, step: 0 };
+    return o;
+  }
+  function defaultSave() {
+    return {
+      version: 4,
+      seed: Math.floor(Math.random() * 999999),
+      gold: 0,
+      bestDepth: 0,
+      nextGoal: 25,
+      home: { level: 1, step: 0 },
+      upgrades: defaultUpgrades(),
+      relicsFound: [],
+      unlockedSkins: ['sky'],
+      skin: 'sky',
+    };
+  }
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return defaultSave();
+      const p = JSON.parse(raw);
+      const base = defaultSave();
+      const ups = defaultUpgrades();
+      if (p.upgrades) {
+        for (const u of UPGRADES) {
+          const val = p.upgrades[u.id];
+          if (typeof val === 'number') ups[u.id] = { level: val, step: 0 };
+          else if (val && typeof val === 'object') ups[u.id] = { level: val.level || 1, step: val.step || 0 };
+        }
+      }
+      return {
+        ...base, ...p,
+        home: { level: p.home?.level || 1, step: p.home?.step || 0 },
+        upgrades: ups,
+        unlockedSkins: Array.isArray(p.unlockedSkins) ? p.unlockedSkins : ['sky'],
+      };
+    } catch { return defaultSave(); }
+  }
+
+  let save = loadSave();
+  function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {} }
+
+  function activeSkin() {
+    return SKINS.find(s => s.id === save.skin) || SKINS[0];
+  }
+
+  // Cheerful Web Audio
+  const audio = {
+    ctx: null, enabled: true,
+    ensure() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      return this.ctx;
+    },
+    chime(freq, dur = 0.12, gainVal = 0.08, type = 'sine', slide = null) {
+      const ctx = this.ensure(); if (!ctx) return;
+      const t = ctx.currentTime;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+      g.gain.setValueAtTime(gainVal, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + dur);
+    },
+    dig()   { this.chime(210 + Math.random() * 50, 0.06, 0.05, 'triangle', 140); },
+    ore()   { this.chime(587.33, 0.09, 0.08, 'sine', 880); },
+    relic() { [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => setTimeout(() => this.chime(n, 0.22, 0.09, 'triangle'), i * 75)); },
+    sonar() { this.chime(660, 0.35, 0.07, 'sine', 330); },
+    buy()   { this.chime(523.25, 0.09, 0.08, 'triangle'); setTimeout(() => this.chime(783.99, 0.14, 0.08, 'triangle'), 70); },
+    sell()  { this.chime(659.25, 0.09, 0.08, 'sine'); setTimeout(() => this.chime(987.77, 0.14, 0.08, 'sine'), 65); },
+    step()  { this.chime(160, 0.03, 0.025, 'sine', 120); },
+  };
+
+  // World
+  const cells = new Map();
+  const seen = new Set();
+  function ckey(x, y) { return `${x},${y}`; }
+
+  function getCell(x, y) {
+    if (y < 0) return { type: 'empty' };
+    if (x < -HALF_COLS || x >= HALF_COLS) return { type: 'wall', hp: 99999, maxHp: 99999 };
+    const k = ckey(x, y);
+    let c = cells.get(k);
+    if (c) return c;
+    // Open welcoming entry alcove right below the surface sign
+    if (y === 0 && Math.abs(x) <= 2) {
+      c = { type: 'empty' }; cells.set(k, c); return c;
+    }
+
+    const r = hash2(save.seed, x, y);
+    const r2 = hash2(save.seed + 7919, x, y);
+    const baseHp = 1 + Math.floor(y / 30);
+
+    if (y > 3 && r > 0.90) {
+      c = { type: 'empty' };
+    } else if (y >= 4 && r2 > 0.985) {
+      const pool = RELICS.filter(rl => y >= rl.minDepth);
+      const relic = pool[Math.floor(hash2(save.seed + 104729, x, y) * pool.length)];
+      c = { type: 'relic', relic, hp: baseHp + 1, maxHp: baseHp + 1 };
+    } else if (r < 0.065 + Math.min(0.18, y * 0.001)) {
+      let oreKey = 'coal';
+      if (y < 18) oreKey = r2 < 0.5 ? 'coal' : 'copper';
+      else if (y < 52) oreKey = r2 < 0.35 ? 'copper' : r2 < 0.76 ? 'iron' : 'quartz';
+      else if (y < 105) oreKey = r2 < 0.32 ? 'iron' : r2 < 0.70 ? 'quartz' : 'gold';
+      else if (y < 165) oreKey = r2 < 0.45 ? 'gold' : 'ruby';
+      else oreKey = r2 < 0.45 ? 'ruby' : 'aether';
+      const o = ORES[oreKey];
+      const hp = Math.max(baseHp, o.hp);
+      c = { type: 'ore', ore: oreKey, hp, maxHp: hp };
+    } else {
+      c = { type: 'dirt', hp: baseHp, maxHp: baseHp };
+    }
+    cells.set(k, c);
+    return c;
+  }
+
+  function hasRelic(id) { return save.relicsFound.includes(id); }
+  function sellMult() {
+    let m = 1 + (upLevel('lucky') - 1) * 0.10 + ((save.home?.level || 1) - 1) * 0.03;
+    if (hasRelic('coin')) m += 0.15;
+    if (hasRelic('geode')) m += 0.25;
+    if (hasRelic('shard')) m += 0.30;
+    return m;
+  }
+  function getPickPower() {
+    return upLevel('pick') + (hasRelic('fossil') ? 1 : 0) + (hasRelic('ember') ? 1 : 0);
+  }
+  function getLanternR() { return 3.5 + (upLevel('lantern') - 1) * 0.9 + (hasRelic('compass') ? 1 : 0); }
+  function getMaxO2()    { return (45 + (upLevel('oxygen') - 1) * 18) * (hasRelic('tablet') ? 1.2 : 1); }
+  function getBagCap()   { return 12 + (upLevel('bag') - 1) * 6; }
+  function getSonarR()   { return 7 + (upLevel('sonar') - 1) * 2 + (hasRelic('lens') ? 2 : 0); }
+  function getSonarCD()  { return Math.max(2.5, 8 - (upLevel('sonar') - 1) * 1.0); }
+  function getMoveDelay(){ return Math.max(0.06, 0.145 - (upLevel('boots') - 1) * 0.014); }
+  function getDrillCrit(){ return Math.min(0.60, (upLevel('drill') - 1) * 0.10); }
+
+  const player = {
+    x: 0, y: -1,
+    drawX: 0, drawY: -1,
+    facing: 1,
+    bag: [],
+    o2: getMaxO2(),
+    moveTimer: 0,
+    sonarTimer: 0,
+    swingTimer: 0,
+    bob: 0,
+  };
+
+  let sonarWave = null, particles = [], floaters = [], shake = 0;
+
+  // Cute Underground Critters (enemies)
+  const enemies = []; // { x, y, drawX, drawY, dir, kind, moveT, color, hi, dmg }
+  const spawnedEnemyBands = new Set();
+  function ensureEnemiesNear(py) {
+    const band = Math.floor(Math.max(0, py) / 10);
+    for (let b = Math.max(0, band - 1); b <= band + 2; b++) {
+      if (b === 0 && py < 4) continue;
+      const key = `${save.seed}-${b}`;
+      if (spawnedEnemyBands.has(key)) continue;
+      spawnedEnemyBands.add(key);
+      const yMin = Math.max(6, b * 10);
+      const count = 1 + (b >= 3 ? 1 : 0);
+      for (let i = 0; i < count; i++) {
+        const ex = Math.floor((hash2(save.seed + b * 31, i, 7) - 0.5) * 18);
+        const ey = yMin + Math.floor(hash2(save.seed + b * 53, i, 13) * 8);
+        // Carve a small patrol pocket so critters have room to bounce
+        cells.set(ckey(ex, ey), { type: 'empty' });
+        cells.set(ckey(ex + 1, ey), { type: 'empty' });
+        const kind = ey >= 70 ? 'sprite' : ey >= 30 ? 'beetle' : 'slime';
+        const color = kind === 'sprite' ? '#a855f7' : kind === 'beetle' ? '#ff6b4a' : '#34d399';
+        const hi = kind === 'sprite' ? '#f3e8ff' : kind === 'beetle' ? '#ffd4c7' : '#d1fae5';
+        enemies.push({ x: ex, y: ey, drawX: ex, drawY: ey, dir: 1, kind, color, hi, moveT: 0.4 });
+      }
+    }
+  }
+  let invulnTimer = 0;
+
+  function revealAround(px, py, r) {
+    const rc = Math.ceil(r), r2 = r * r;
+    for (let dy = -rc; dy <= rc; dy++) {
+      for (let dx = -rc; dx <= rc; dx++) {
+        if (dx * dx + dy * dy <= r2) seen.add(ckey(px + dx, py + dy));
+      }
+    }
+  }
+
+  let toastTimer = null;
+  function showToast(msg, dur = 2600) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), dur);
+  }
+
+  function spawnParticles(wx, wy, color, count = 8) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2, spd = 30 + Math.random() * 95;
+      particles.push({
+        x: wx * TILE + TILE / 2, y: wy * TILE + TILE / 2,
+        vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 20,
+        life: 0.4 + Math.random() * 0.25, maxLife: 0.6,
+        size: 4 + Math.random() * 4, color,
+      });
+    }
+  }
+
+  function addFloater(wx, wy, text, color) {
+    floaters.push({ x: wx * TILE + TILE / 2, y: wy * TILE + 8, text, color, life: 1.0 });
+  }
+
+  function checkDepthMilestones(d) {
+    let unlockedSkin = false;
+    for (const s of SKINS) {
+      if (s.depth > 0 && d >= s.depth && !save.unlockedSkins.includes(s.id)) {
+        save.unlockedSkins.push(s.id);
+        unlockedSkin = true;
+        showToast(`👕 New Skin Unlocked: ${s.name}!`, 3400);
+        audio.relic();
+      }
+    }
+    if (d >= save.nextGoal) {
+      const bonus = save.nextGoal * 4;
+      save.gold += bonus;
+      showToast(`🎯 Goal ${save.nextGoal}m reached! +${bonus} 🪙 bonus!`, 3200);
+      save.nextGoal += 25;
+      audio.relic();
+      persist();
+    } else if (unlockedSkin) {
+      persist();
+    }
+  }
+
+  function sellBag(silent = false) {
+    if (player.bag.length === 0) return 0;
+    let total = 0;
+    for (const it of player.bag) total += it.value;
+    total = Math.round(total * sellMult());
+    save.gold += total;
+    player.bag = [];
+    persist();
+    if (!silent) { audio.sell(); showToast(`Yay! Sold gems for +${total} 🪙`); }
+    syncHUD();
+    return total;
+  }
+
+  function goHome(msg = '') {
+    const gained = sellBag(true);
+    player.x = 0; player.y = -1;
+    player.o2 = getMaxO2();
+    revealAround(player.x, player.y, getLanternR());
+    if (gained > 0) {
+      audio.sell();
+      showToast(`${msg ? msg + ' ' : 'Welcome home! '}+${gained} 🪙 saved!`);
+    } else if (msg) {
+      showToast(msg);
+    }
+    syncHUD();
+  }
+
+  function triggerSonar() {
+    if (player.sonarTimer > 0) return;
+    const rad = getSonarR();
+    player.sonarTimer = getSonarCD();
+    sonarWave = { x: player.x, y: player.y, r: 0.2, maxR: rad };
+    revealAround(player.x, player.y, rad);
+    audio.sonar();
+    let sawRelic = false;
+    for (let dy = -rad; dy <= rad; dy++) {
+      for (let dx = -rad; dx <= rad; dx++) {
+        if (dx * dx + dy * dy <= rad * rad && getCell(player.x + dx, player.y + dy).type === 'relic') sawRelic = true;
+      }
+    }
+    if (sawRelic) showToast('✨ Treasure spotted nearby!');
+    syncHUD();
+  }
+
+  function collectOreAt(x, y) {
+    const c = getCell(x, y);
+    if (c.type !== 'ore') return;
+    const o = ORES[c.ore];
+    const b = biomeAt(y);
+    const val = Math.round(o.value * (1 + (b.tier - 1) * 0.5));
+    if (player.bag.length < getBagCap()) {
+      player.bag.push({ value: val });
+      addFloater(x, y, `+${o.name}`, o.hi);
+      audio.ore();
+      cells.set(ckey(x, y), { type: 'empty' });
+    }
+  }
+
+  let gameStarted = false;
+  function isModalOpen() {
+    return !gameStarted ||
+           document.getElementById('shopOverlay').classList.contains('show') ||
+           document.getElementById('skinsOverlay').classList.contains('show') ||
+           document.getElementById('bookOverlay').classList.contains('show') ||
+           document.getElementById('tripOverlay').classList.contains('show') ||
+           document.getElementById('confirmHomeOverlay').classList.contains('show');
+  }
+
+  document.getElementById('startBtn').addEventListener('click', () => {
+    gameStarted = true;
+    document.getElementById('gameShell').classList.remove('title-mode');
+    document.getElementById('titleOverlay').classList.add('hidden');
+    audio.buy();
+    syncHUD();
+  });
+  document.getElementById('titleShopBtn').addEventListener('click', openShop);
+  document.getElementById('titleSkinsBtn').addEventListener('click', openSkins);
+
+  let bagPromptShown = false;
+  function showTripModal(reason) {
+    const isO2 = reason === 'o2';
+    let bagVal = 0;
+    for (const it of player.bag) bagVal += it.value;
+    bagVal = Math.round(bagVal * sellMult());
+
+    document.getElementById('tripHead').className = 'sheet-head ' + (isO2 ? 'skins' : 'shop');
+    document.getElementById('tripTitle').textContent = isO2 ? '💨 Out of Air!' : '🎒 Bag Full!';
+    document.getElementById('tripSub').textContent = isO2
+      ? 'Great trip! Ready to bank your gems and go again?'
+      : 'Your backpack is full of shiny gems!';
+    document.getElementById('tripIcon').textContent = isO2 ? '💨' : '🎒';
+    const totalAfterSell = save.gold + bagVal;
+    document.getElementById('tripBigCoin').textContent = `+${bagVal} coins`;
+    document.getElementById('tripGems').textContent = `${player.bag.length}`;
+    document.getElementById('tripValue').textContent = `${totalAfterSell}`;
+    document.getElementById('tripDepth').textContent = `${Math.max(0, player.y)}m`;
+    document.getElementById('tripShopBtn').textContent = `🛠️ Upgrade (🪙 ${totalAfterSell})`;
+    document.getElementById('tripKeepBtn').style.display = isO2 ? 'none' : 'block';
+
+    closeAll();
+    document.getElementById('tripOverlay').classList.add('show');
+    document.getElementById('tripTopBtn').focus();
+  }
+
+  function tryMove(dx, dy) {
+    if (isModalOpen()) return;
+    if (dx !== 0) player.facing = dx > 0 ? 1 : -1;
+    const nx = player.x + dx, ny = player.y + dy;
+    if (ny < -1 || nx < -HALF_COLS || nx >= HALF_COLS) return;
+
+    const c = getCell(nx, ny);
+    if (c.type === 'empty') {
+      player.x = nx; player.y = ny;
+      audio.step();
+    } else if (c.type === 'wall') {
+      return;
+    } else {
+      const crit = Math.random() < getDrillCrit();
+      c.hp -= crit ? 999 : getPickPower();
+      player.swingTimer = 0.16;
+      shake = crit ? 5 : 3;
+      audio.dig();
+      const b = biomeAt(ny);
+      spawnParticles(nx, ny, c.type === 'ore' ? ORES[c.ore].color : c.type === 'relic' ? c.relic.color : b.edge, crit ? 12 : 7);
+
+      if (c.hp <= 0) {
+        if (c.type === 'ore') {
+          const o = ORES[c.ore];
+          const val = Math.round(o.value * (1 + (b.tier - 1) * 0.5));
+          if (player.bag.length < getBagCap()) {
+            player.bag.push({ value: val });
+            addFloater(nx, ny, crit ? `⚡ ${o.name}!` : `+${o.name}`, o.hi);
+            audio.ore();
+            if (player.bag.length >= getBagCap() && !bagPromptShown) {
+              bagPromptShown = true;
+              showTripModal('bag');
+            }
+          } else {
+            addFloater(nx, ny, 'Bag Full!', '#ff8585');
+            showTripModal('bag');
+          }
+        } else if (c.type === 'relic') {
+          const rl = c.relic;
+          audio.relic();
+          spawnParticles(nx, ny, rl.color, 22);
+          if (!hasRelic(rl.id)) {
+            save.relicsFound.push(rl.id); persist();
+            addFloater(nx, ny, `${rl.emoji} NEW!`, '#fff3a1');
+            showToast(`Found ${rl.emoji} ${rl.name}! (${rl.bonus})`, 3600);
+          } else {
+            const g = Math.round(130 * sellMult());
+            save.gold += g; persist();
+            addFloater(nx, ny, `+${g} 🪙`, '#ffd65c');
+          }
+        }
+        cells.set(ckey(nx, ny), { type: 'empty' });
+        player.x = nx; player.y = ny;
+
+        // Gem Magnet pulls adjacent exposed gems automatically at Lv 2+
+        if (upLevel('magnet') >= 2) {
+          for (const [mx, my] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+            if (Math.random() < Math.min(0.6, (upLevel('magnet') - 1) * 0.12)) {
+              collectOreAt(nx + mx, ny + my);
+            }
+          }
+        }
+      }
+    }
+
+    if (player.y > save.bestDepth) {
+      save.bestDepth = player.y;
+      persist();
+      checkDepthMilestones(player.y);
+    }
+    if (player.y < 0) {
+      player.o2 = getMaxO2();
+      if (player.bag.length > 0) sellBag(false);
+    }
+    revealAround(player.x, player.y, getLanternR());
+    syncHUD();
+  }
+
+  function canAffordAny() {
+    if (save.gold >= homeCost(homeState())) return true;
+    return UPGRADES.some(u => isUnlocked(u) && save.gold >= upgradeCost(u, upState(u.id)));
+  }
+
+  function syncHUD() {
+    document.getElementById('goldVal').textContent = String(save.gold);
+    document.getElementById('bagVal').textContent = `${player.bag.length}/${getBagCap()}`;
+    const d = Math.max(0, player.y);
+    document.getElementById('depthVal').textContent = `${d}m`;
+    const b = player.y < 0 ? { emoji: '☀️', label: 'Sunny Meadow' } : biomeAt(d);
+    document.getElementById('biomePill').textContent = `${b.emoji} ${b.label} · ${d}m`;
+    document.getElementById('goalPill').textContent = `🎯 Goal: ${save.nextGoal}m`;
+    document.getElementById('shopBadge').classList.toggle('show', canAffordAny());
+
+    const pct = Math.round(Math.max(0, Math.min(100, (player.o2 / getMaxO2()) * 100)));
+    const topO2Text = document.getElementById('topO2Text');
+    if (topO2Text) topO2Text.textContent = `💨 O₂ Lv${upLevel('oxygen')} · ${pct}%`;
+    const fill = document.getElementById('airFill');
+    fill.style.width = `${pct}%`;
+    fill.classList.toggle('low', pct < 25);
+    fill.classList.toggle('warn', pct >= 25 && pct < 55);
+
+    const sBtn = document.getElementById('sonarBtn');
+    const sLbl = document.getElementById('sonarLbl');
+    if (player.sonarTimer > 0) { sBtn.disabled = true; sLbl.textContent = `${Math.ceil(player.sonarTimer)}s`; }
+    else { sBtn.disabled = false; sLbl.textContent = 'PING'; }
+  }
+
+  let showLockedUpgrades = false;
+  function renderShop() {
+    document.getElementById('shopGold').textContent = `🪙 ${save.gold}`;
+    const sellBtn = document.getElementById('sellAllBtn');
+    sellBtn.disabled = player.bag.length === 0;
+    sellBtn.textContent = player.bag.length ? `Sell ${player.bag.length} Gems` : 'Bag Empty';
+    const grid = document.getElementById('upgradeGrid');
+    grid.innerHTML = '';
+
+    // 1) Show unlocked upgrades first
+    const unlockedUps = UPGRADES.filter(u => isUnlocked(u));
+    const lockedUps = UPGRADES.filter(u => !isUnlocked(u));
+
+    const makeCard = (u) => {
+      const unlocked = isUnlocked(u);
+      const st = upState(u.id);
+      const cost = upgradeCost(u, st);
+      const afford = unlocked && save.gold >= cost;
+      const card = document.createElement('div');
+      card.className = 'up-card' + (!unlocked ? ' locked' : afford ? ' affordable' : '');
+      const pips = Array.from({ length: STEPS_PER_LEVEL }, (_, i) =>
+        `<span class="pip${i < st.step ? ' on' : ''}"></span>`
+      ).join('');
+      card.innerHTML = `
+        <div class="up-top">
+          <div class="up-ic" style="background:${u.bg}">${unlocked ? u.emoji : '🔒'}</div>
+          <div>
+            <div class="up-title">${u.name} Lv ${st.level}</div>
+            <div class="up-preview">${unlocked ? `${st.step}/${STEPS_PER_LEVEL} · ${u.stat(st.level)}` : `Unlock: Home Lv ${u.unlockHome}`}</div>
+          </div>
+        </div>
+        <div class="pips">${pips}</div>
+        <button class="buy-btn" ${unlocked && afford ? '' : 'disabled'}>${unlocked ? `Step +1 · 🪙 ${cost}` : `🔒 Lv ${u.unlockHome}`}</button>
+      `;
+      if (unlocked) {
+        card.querySelector('.buy-btn').addEventListener('click', () => {
+          if (save.gold < cost) return;
+          save.gold -= cost;
+          st.step += 1;
+          if (st.step >= STEPS_PER_LEVEL) {
+            st.step = 0;
+            st.level += 1;
+            audio.relic();
+            showToast(`${u.emoji} ${u.name} reached Lv ${st.level}!`, 2400);
+          } else {
+            audio.buy();
+          }
+          save.upgrades[u.id] = st;
+          if (u.id === 'oxygen') player.o2 = getMaxO2();
+          if (u.id === 'lantern') revealAround(player.x, player.y, getLanternR());
+          persist(); renderShop(); syncHUD();
+        });
+      }
+      return card;
+    };
+
+    for (const u of unlockedUps) grid.appendChild(makeCard(u));
+
+    // 2) Keep locked upgrades hidden behind a toggle button
+    if (lockedUps.length > 0) {
+      const toggleBtn = document.createElement('button');
+      toggleBtn.className = 'buy-btn equipped';
+      toggleBtn.style.cssText = 'grid-column: 1 / -1; cursor: pointer; padding: 9px;';
+      toggleBtn.textContent = showLockedUpgrades
+        ? `▲ Hide Locked Upgrades (${lockedUps.length})`
+        : `🔒 Show Locked Upgrades (${lockedUps.length})`;
+      toggleBtn.addEventListener('click', () => {
+        showLockedUpgrades = !showLockedUpgrades;
+        renderShop();
+      });
+      grid.appendChild(toggleBtn);
+      if (showLockedUpgrades) {
+        for (const u of lockedUps) grid.appendChild(makeCard(u));
+      }
+    }
+
+    // 3) Show Home Base banner BELOW upgrades
+    const hSt = homeState();
+    const hLv = hSt.level;
+    const hCost = homeCost(hSt);
+    const nextUnlock = lockedUps[0];
+    const hPips = Array.from({ length: STEPS_PER_LEVEL }, (_, i) =>
+      `<span class="pip${i < hSt.step ? ' on' : ''}"></span>`
+    ).join('');
+    const banner = document.createElement('div');
+    banner.className = 'home-banner';
+    banner.innerHTML = `
+      <div class="home-banner-left">
+        <div class="up-ic" style="background:#fff;">🏠</div>
+        <div>
+          <div class="home-banner-title">Home Base · Lv ${hLv} (${hSt.step}/${STEPS_PER_LEVEL})</div>
+          <div class="home-banner-sub">${nextUnlock ? `Next unlock: ${nextUnlock.emoji} ${nextUnlock.name} at Lv ${nextUnlock.unlockHome}` : 'All 9 upgrades unlocked! (+3% gold/Lv)'}</div>
+          <div class="pips" style="margin-top:5px;">${hPips}</div>
+        </div>
+      </div>
+      <button class="buy-btn" id="homeUpBtn" style="padding:12px 22px; font-size:15px;" ${save.gold >= hCost ? '' : 'disabled'}>Upgrade · 🪙 ${hCost}</button>
+    `;
+    banner.querySelector('#homeUpBtn').addEventListener('click', () => {
+      if (save.gold < hCost) return;
+      save.gold -= hCost;
+      hSt.step += 1;
+      if (hSt.step >= STEPS_PER_LEVEL) {
+        hSt.step = 0;
+        hSt.level += 1;
+        const newlyUnlocked = UPGRADES.filter(u => u.unlockHome === hSt.level);
+        if (newlyUnlocked.length > 0) {
+          audio.relic();
+          showToast(`Unlocked ${newlyUnlocked[0].emoji} ${newlyUnlocked[0].name}!`, 3200);
+        } else {
+          audio.relic();
+          showToast(`🏠 Home Base reached Lv ${hSt.level}!`, 2400);
+        }
+      } else {
+        audio.buy();
+      }
+      save.home = hSt;
+      persist(); renderShop(); syncHUD();
+    });
+    grid.appendChild(banner);
+  }
+
+  function renderSkins() {
+    document.getElementById('skinsGold').textContent = `🪙 ${save.gold}`;
+    document.getElementById('skinsCount').textContent = `${save.unlockedSkins.length} / ${SKINS.length} unlocked`;
+    const grid = document.getElementById('skinsGrid');
+    grid.innerHTML = '';
+    for (const s of SKINS) {
+      const unlocked = save.unlockedSkins.includes(s.id);
+      const equipped = save.skin === s.id;
+      const card = document.createElement('div');
+      card.className = 'up-card' + (!unlocked && s.cost > 0 && save.gold >= s.cost ? ' affordable' : '');
+      let btnHTML = '';
+      if (equipped) btnHTML = `<button class="buy-btn equipped" disabled>Equipped ✓</button>`;
+      else if (unlocked) btnHTML = `<button class="buy-btn equip">Equip</button>`;
+      else if (s.cost > 0) btnHTML = `<button class="buy-btn" ${save.gold >= s.cost ? '' : 'disabled'}>🪙 ${s.cost}</button>`;
+      else btnHTML = `<button class="buy-btn" disabled>Reach ${s.depth}m</button>`;
+
+      card.innerHTML = `
+        <div class="up-top">
+          <div class="skin-swatch" style="background:${s.helmet}">
+            <div class="skin-dot" style="background:${s.body}"></div>
+          </div>
+          <div>
+            <div class="up-title">${s.name}</div>
+            <div class="up-preview">${s.depth > 0 ? `Milestone: ${s.depth}m` : s.cost > 0 ? 'Shop Outfit' : 'Starter Outfit'}</div>
+          </div>
+        </div>
+        ${btnHTML}
+      `;
+      const btn = card.querySelector('.buy-btn');
+      if (unlocked && !equipped) {
+        btn.addEventListener('click', () => { save.skin = s.id; persist(); audio.buy(); renderSkins(); });
+      } else if (!unlocked && s.cost > 0) {
+        btn.addEventListener('click', () => {
+          if (save.gold < s.cost) return;
+          save.gold -= s.cost;
+          save.unlockedSkins.push(s.id);
+          save.skin = s.id;
+          persist(); audio.relic(); renderSkins(); syncHUD();
+        });
+      }
+      grid.appendChild(card);
+    }
+  }
+
+  function renderBook() {
+    document.getElementById('bookSub').textContent = `${save.relicsFound.length} / ${RELICS.length} treasures found!`;
+    document.getElementById('bestDepthTxt').textContent = `Deepest: ${save.bestDepth}m`;
+    const grid = document.getElementById('codexGrid');
+    grid.innerHTML = '';
+    for (const rl of RELICS) {
+      const found = hasRelic(rl.id);
+      const el = document.createElement('div');
+      el.className = 'codex-card' + (found ? '' : ' locked');
+      el.innerHTML = `
+        <div class="codex-ic" style="background:${found ? rl.bg : '#dce3f2'}">${found ? rl.emoji : '❓'}</div>
+        <div>
+          <div class="codex-name">${found ? rl.name : 'Mystery Treasure'}</div>
+          <div class="codex-lore">${found ? rl.lore : `Hidden below ${rl.minDepth}m!`}</div>
+          ${found ? `<span class="codex-bonus">${rl.bonus}</span>` : ''}
+        </div>
+      `;
+      grid.appendChild(el);
+    }
+  }
+
+  // Modal helpers
+  const shopOv  = document.getElementById('shopOverlay');
+  const skinsOv = document.getElementById('skinsOverlay');
+  const bookOv  = document.getElementById('bookOverlay');
+  const tripOv  = document.getElementById('tripOverlay');
+  const confirmHomeOv = document.getElementById('confirmHomeOverlay');
+  function closeAll() {
+    shopOv.classList.remove('show');
+    skinsOv.classList.remove('show');
+    bookOv.classList.remove('show');
+    tripOv.classList.remove('show');
+    confirmHomeOv.classList.remove('show');
+  }
+  function openShop()  { closeAll(); renderShop(); shopOv.classList.add('show'); document.getElementById('closeShopBtn').focus(); }
+  function openSkins() { closeAll(); renderSkins(); skinsOv.classList.add('show'); document.getElementById('closeSkinsBtn').focus(); }
+  function openBook()  { closeAll(); renderBook(); bookOv.classList.add('show'); document.getElementById('closeBookBtn').focus(); }
+
+  document.getElementById('shopBtn').addEventListener('click', openShop);
+  document.getElementById('closeShopBtn').addEventListener('click', closeAll);
+  document.getElementById('sellAllBtn').addEventListener('click', () => { sellBag(false); renderShop(); });
+  document.getElementById('skinsBtn').addEventListener('click', openSkins);
+  document.getElementById('closeSkinsBtn').addEventListener('click', closeAll);
+  document.getElementById('bookBtn').addEventListener('click', openBook);
+  document.getElementById('closeBookBtn').addEventListener('click', closeAll);
+  document.getElementById('closeBookBtn2').addEventListener('click', closeAll);
+  document.getElementById('tripTopBtn').addEventListener('click', () => {
+    closeAll();
+    bagPromptShown = false;
+    goHome('Ready for your next dig!');
+  });
+  document.getElementById('tripShopBtn').addEventListener('click', () => {
+    bagPromptShown = false;
+    goHome('Gems banked!');
+    openShop();
+  });
+  document.getElementById('tripKeepBtn').addEventListener('click', () => {
+    tripOv.classList.remove('show');
+  });
+  document.getElementById('sonarBtn').addEventListener('click', triggerSonar);
+  function returnToStartScreen() {
+    closeAll();
+    goHome('Gems banked!');
+    gameStarted = false;
+    document.getElementById('gameShell').classList.add('title-mode');
+    document.getElementById('titleOverlay').classList.remove('hidden');
+  }
+  document.getElementById('homeBtn').addEventListener('click', () => {
+    if (player.y >= 0 || player.bag.length > 0) {
+      closeAll();
+      confirmHomeOv.classList.add('show');
+      document.getElementById('cancelHomeBtn').focus();
+    } else {
+      returnToStartScreen();
+    }
+  });
+  document.getElementById('cancelHomeBtn').addEventListener('click', () => confirmHomeOv.classList.remove('show'));
+  document.getElementById('confirmHomeBtn').addEventListener('click', returnToStartScreen);
+  document.getElementById('soundBtn').addEventListener('click', (e) => {
+    audio.enabled = !audio.enabled;
+    e.currentTarget.textContent = audio.enabled ? '🔊' : '🔇';
+  });
+
+  let holdDir = null;
+  document.querySelectorAll('.dp-btn').forEach(btn => {
+    const [dx, dy] = btn.dataset.dir.split(',').map(Number);
+    const start = (e) => { e.preventDefault(); holdDir = [dx, dy]; tryMove(dx, dy); player.moveTimer = getMoveDelay(); };
+    const end = () => { holdDir = null; };
+    btn.addEventListener('pointerdown', start);
+    btn.addEventListener('pointerup', end);
+    btn.addEventListener('pointercancel', end);
+    btn.addEventListener('pointerleave', end);
+  });
+
+  const keys = new Set();
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
+    keys.add(k);
+    if (k === 'escape') closeAll();
+    else if (k === 'e' || k === ' ') triggerSonar();
+    else if (k === 'u') shopOv.classList.contains('show') ? closeAll() : openShop();
+    else if (k === 'c') bookOv.classList.contains('show') ? closeAll() : openBook();
+    else if (k === 'h') goHome();
+  });
+  window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
+
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth, h = window.innerHeight;
+    canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+    canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+
+  // Swipe-to-control (works with both touch and mouse drag) + tap direction
+  let swipeStart = null;
+  let swipeActive = false;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (isModalOpen()) return;
+    swipeStart = { x: e.clientX, y: e.clientY };
+    swipeActive = true;
+    holdDir = null;
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!swipeActive || !swipeStart || isModalOpen()) return;
+    const dx = e.clientX - swipeStart.x;
+    const dy = e.clientY - swipeStart.y;
+    if (Math.hypot(dx, dy) < 22) return;
+    if (Math.abs(dx) > Math.abs(dy)) holdDir = [dx > 0 ? 1 : -1, 0];
+    else holdDir = [0, dy > 0 ? 1 : -1];
+  });
+  const endSwipe = (e) => {
+    if (swipeActive && swipeStart && !holdDir && !isModalOpen()) {
+      const dx = e.clientX - window.innerWidth / 2;
+      const dy = e.clientY - window.innerHeight / 2;
+      if (Math.hypot(dx, dy) >= 18) {
+        if (Math.abs(dx) > Math.abs(dy)) tryMove(dx > 0 ? 1 : -1, 0);
+        else tryMove(0, dy > 0 ? 1 : -1);
+      }
+    }
+    swipeActive = false;
+    swipeStart = null;
+    holdDir = null;
+  };
+  canvas.addEventListener('pointerup', endSwipe);
+  canvas.addEventListener('pointercancel', endSwipe);
+  canvas.addEventListener('pointerleave', endSwipe);
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawOreShape(px, py, ore, now) {
+    const cx = px + TILE / 2, cy = py + TILE / 2;
+    const glint = 0.65 + Math.sin(now * 0.006 + px * 0.1) * 0.35;
+    ctx.save();
+    ctx.fillStyle = ore.color;
+    if (ore.shape === 'star') {
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const ang = (Math.PI / 4) * i, rad = i % 2 === 0 ? 11 : 5;
+        ctx.lineTo(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad);
+      }
+      ctx.closePath(); ctx.fill();
+    } else if (ore.shape === 'gem' || ore.shape === 'crystal') {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 11); ctx.lineTo(cx + 9, cy);
+      ctx.lineTo(cx, cy + 11); ctx.lineTo(cx - 9, cy);
+      ctx.closePath(); ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.arc(cx - 4, cy + 2, 7, 0, Math.PI * 2);
+      ctx.arc(cx + 5, cy - 3, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = glint;
+    ctx.fillStyle = ore.hi;
+    ctx.beginPath(); ctx.arc(cx - 3, cy - 4, 2.8, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  let lastTime = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    player.bob += dt * 7;
+
+    if (!isModalOpen()) {
+      player.moveTimer = Math.max(0, player.moveTimer - dt);
+      if (player.moveTimer <= 0) {
+        let dx = 0, dy = 0;
+        if (holdDir) [dx, dy] = holdDir;
+        else if (keys.has('w') || keys.has('arrowup')) dy = -1;
+        else if (keys.has('s') || keys.has('arrowdown')) dy = 1;
+        else if (keys.has('a') || keys.has('arrowleft')) dx = -1;
+        else if (keys.has('d') || keys.has('arrowright')) dx = 1;
+        if (dx || dy) { tryMove(dx, dy); player.moveTimer = getMoveDelay(); }
+      }
+
+      if (player.y >= 0) {
+        player.o2 -= dt * (1 + player.y * 0.006);
+        if (player.o2 <= 0) {
+          player.o2 = 0;
+          showTripModal('o2');
+        }
+        syncHUD();
+      } else {
+        player.o2 = getMaxO2();
+        bagPromptShown = false;
+      }
+      if (player.sonarTimer > 0) {
+        player.sonarTimer = Math.max(0, player.sonarTimer - dt);
+        syncHUD();
+      }
+      if (invulnTimer > 0) invulnTimer = Math.max(0, invulnTimer - dt);
+
+      // Update underground critters
+      ensureEnemiesNear(player.y);
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const en = enemies[i];
+        if (Math.abs(en.y - player.y) > 22) continue;
+        en.moveT -= dt;
+        if (en.moveT <= 0) {
+          en.moveT = en.kind === 'sprite' ? 0.55 : en.kind === 'beetle' ? 0.65 : 0.8;
+          const nx = en.x + en.dir;
+          const c = getCell(nx, en.y);
+          if (c.type === 'empty') en.x = nx;
+          else en.dir *= -1;
+        }
+        en.drawX += (en.x - en.drawX) * Math.min(1, dt * 10);
+        en.drawY += (en.y - en.drawY) * Math.min(1, dt * 10);
+
+        if (en.x === player.x && en.y === player.y && invulnTimer <= 0) {
+          if (player.swingTimer > 0 || upLevel('pick') >= 3) {
+            save.gold += 15;
+            persist();
+            spawnParticles(en.x, en.y, en.color, 12);
+            addFloater(en.x, en.y, 'Bonk! +15🪙', '#ffd65c');
+            audio.ore();
+            enemies.splice(i, 1);
+          } else {
+            player.o2 = Math.max(0, player.o2 - getMaxO2() * 0.12);
+            invulnTimer = 1.2;
+            shake = 6;
+            player.y = Math.max(-1, player.y - 1);
+            addFloater(player.x, player.y, 'Bonk! -O₂', '#ff8585');
+            audio.dig();
+            syncHUD();
+          }
+        }
+      }
+    }
+
+    if (player.swingTimer > 0) player.swingTimer = Math.max(0, player.swingTimer - dt);
+    const lerp = Math.min(1, dt * 16);
+    player.drawX += (player.x - player.drawX) * lerp;
+    player.drawY += (player.y - player.drawY) * lerp;
+    shake *= Math.pow(0.001, dt);
+
+    const w = window.innerWidth, h = window.innerHeight;
+    const camX = player.drawX * TILE + TILE / 2 - w / 2 + (Math.random() - 0.5) * shake;
+    const camY = player.drawY * TILE + TILE / 2 - h / 2 + (Math.random() - 0.5) * shake;
+
+    ctx.fillStyle = '#1d243b';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    ctx.translate(-Math.floor(camX), -Math.floor(camY));
+
+    // Dynamic Surface Weather (unlocks a new sky/weather every 5 Home Base levels!)
+    const hLvWeather = homeState().level;
+    const weatherIdx = Math.floor((hLvWeather - 1) / 5) % 8;
+    const sky = ctx.createLinearGradient(0, -460, 0, 0);
+    if (weatherIdx === 2) { // Golden Sunset (Lv 10+)
+      sky.addColorStop(0, '#ff7e5f'); sky.addColorStop(0.6, '#feb47b'); sky.addColorStop(1, '#ffe8c2');
+    } else if (weatherIdx === 3) { // Cozy Rain (Lv 15+)
+      sky.addColorStop(0, '#4b6584'); sky.addColorStop(0.65, '#778ca3'); sky.addColorStop(1, '#c8d6e5');
+    } else if (weatherIdx === 5) { // Snowfall (Lv 25+)
+      sky.addColorStop(0, '#74b9ff'); sky.addColorStop(0.65, '#b8dcff'); sky.addColorStop(1, '#eef6ff');
+    } else if (weatherIdx >= 6) { // Starry Night / Aurora (Lv 30+)
+      sky.addColorStop(0, '#0f172a'); sky.addColorStop(0.6, '#1e293b'); sky.addColorStop(1, '#312e81');
+    } else { // Sunny / Breezy / Rainbow
+      sky.addColorStop(0, '#38b6ff'); sky.addColorStop(0.65, '#8ee3ff'); sky.addColorStop(1, '#d8f7ff');
+    }
+    ctx.fillStyle = sky;
+    ctx.fillRect(-HALF_COLS * TILE - 400, -460, WORLD_COLS * TILE + 800, 460);
+
+    // Rainbow Arc (Lv 20–24)
+    if (weatherIdx === 4) {
+      const rCols = ['#ff6b6b', '#ff9f43', '#fde047', '#4ade80', '#38bdf8', '#a78bfa'];
+      ctx.save(); ctx.globalAlpha = 0.55; ctx.lineWidth = 8;
+      rCols.forEach((col, i) => {
+        ctx.strokeStyle = col;
+        ctx.beginPath(); ctx.arc(0, -10, 210 - i * 9, Math.PI, 0); ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    // Twinkling Stars (Lv 30+)
+    if (weatherIdx >= 6) {
+      for (let i = 0; i < 28; i++) {
+        const sx = -420 + ((i * 97) % 840);
+        const sy = -360 + ((i * 53) % 280);
+        const a = 0.4 + Math.sin(now * 0.004 + i) * 0.45;
+        ctx.fillStyle = `rgba(255,255,255,${a})`;
+        ctx.beginPath(); ctx.arc(sx, sy, (i % 3 === 0 ? 2.4 : 1.4), 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // Shimmering Aurora (Lv 35+)
+    if (weatherIdx === 7) {
+      ctx.save(); ctx.globalAlpha = 0.28;
+      const aur = ctx.createLinearGradient(-300, -260, 300, -120);
+      aur.addColorStop(0, '#2dd4bf'); aur.addColorStop(0.5, '#818cf8'); aur.addColorStop(1, '#f472b6');
+      ctx.fillStyle = aur;
+      ctx.beginPath();
+      ctx.moveTo(-480, -210);
+      ctx.quadraticCurveTo(-180, -280 + Math.sin(now * 0.002) * 18, 0, -200);
+      ctx.quadraticCurveTo(180, -140 - Math.sin(now * 0.002) * 18, 480, -220);
+      ctx.lineTo(480, -130); ctx.lineTo(-480, -130); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    // Clouds
+    ctx.fillStyle = weatherIdx === 3 ? 'rgba(180,196,216,0.82)' : 'rgba(255,255,255,0.88)';
+    for (let i = -3; i <= 3; i++) {
+      const cx = i * 240 + ((now * 0.015) % 240);
+      const cy = -180 + (i % 2) * 38;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+      ctx.arc(cx + 26, cy - 8, 24, 0, Math.PI * 2);
+      ctx.arc(cx + 52, cy, 22, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Weather particles (leaves Lv 5–9, rain Lv 15–19, snow Lv 25–29)
+    if (weatherIdx === 1) {
+      ctx.fillStyle = '#4ade80';
+      for (let i = 0; i < 16; i++) {
+        const lx = -360 + ((i * 83 + now * 0.04) % 720);
+        const ly = -320 + ((i * 61 + now * 0.05) % 310);
+        ctx.beginPath(); ctx.ellipse(lx, ly, 4.5, 2.5, Math.sin(now * 0.003 + i), 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (weatherIdx === 3) {
+      ctx.strokeStyle = 'rgba(219,234,254,0.72)'; ctx.lineWidth = 2;
+      for (let i = 0; i < 24; i++) {
+        const rx = -380 + ((i * 71 + now * 0.08) % 760);
+        const ry = -340 + ((i * 59 + now * 0.35) % 330);
+        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + 12); ctx.stroke();
+      }
+    } else if (weatherIdx === 5) {
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      for (let i = 0; i < 22; i++) {
+        const fx = -380 + ((i * 67 + Math.sin(now * 0.002 + i) * 20) % 760);
+        const fy = -330 + ((i * 47 + now * 0.06) % 320);
+        ctx.beginPath(); ctx.arc(fx, fy, 2.6, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // Hills
+    ctx.fillStyle = '#5cd68d';
+    ctx.beginPath();
+    ctx.moveTo(-HALF_COLS * TILE - 400, 0);
+    for (let x = -HALF_COLS * TILE - 400; x <= HALF_COLS * TILE + 400; x += 220) {
+      ctx.quadraticCurveTo(x + 110, -70, x + 220, 0);
+    }
+    ctx.lineTo(HALF_COLS * TILE + 400, 20);
+    ctx.lineTo(-HALF_COLS * TILE - 400, 20);
+    ctx.fill();
+
+    // Evolving Home Base Cabin (distinct colors for every level 1–10 + tiers up to 100+!)
+    const hLv = homeState().level;
+    const earlyColors = [
+      ['#ff9f43', '#ff6b6b'], // Lv 1: Warm Orange & Coral
+      ['#ffb86c', '#ef476f'], // Lv 2: Peach & Berry
+      ['#ffd166', '#e76f51'], // Lv 3: Sunny Gold & Terracotta
+      ['#a8e6cf', '#38a169'], // Lv 4: Mint & Forest
+      ['#74c0fc', '#3b82f6'], // Lv 5: Sky & Royal Blue
+      ['#b197fc', '#7c3aed'], // Lv 6: Lavender & Violet
+      ['#faa2c1', '#e64980'], // Lv 7: Pink & Magenta
+      ['#68b8ff', '#ff5252'], // Lv 8: Painted Blue & Red
+      ['#63e6be', '#0ca678'], // Lv 9: Aqua & Emerald
+      ['#ffe066', '#f59e0b'], // Lv 10: Golden Cottage
+    ];
+    const hWall = hLv <= 10 ? earlyColors[hLv - 1][0] : hLv >= 90 ? '#fdf4ff' : hLv >= 70 ? '#ffe599' : hLv >= 50 ? '#ede9fe' : hLv >= 35 ? '#dbeafe' : hLv >= 20 ? '#fff6d6' : '#9aa8bd';
+    const hRoof = hLv <= 10 ? earlyColors[hLv - 1][1] : hLv >= 90 ? '#4f46e5' : hLv >= 70 ? '#f97316' : hLv >= 50 ? '#7c3aed' : hLv >= 35 ? '#e11d48' : hLv >= 20 ? '#16b874' : '#7c3aed';
+    const hExtraH = Math.min(44, Math.floor(hLv / 5) * 4);
+    const hy = -52 - hExtraH;
+
+    // Radiant Sun Halo behind Citadel (Lv 70+)
+    if (hLv >= 70) {
+      const halo = ctx.createRadialGradient(-72, hy - 18, 8, -72, hy - 18, 86);
+      halo.addColorStop(0, hLv >= 90 ? 'rgba(167,139,250,0.45)' : 'rgba(253,224,71,0.42)');
+      halo.addColorStop(1, 'rgba(253,224,71,0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(-72, hy - 18, 86, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Twin Side Turrets (Lv 35+)
+    if (hLv >= 35) {
+      ctx.fillStyle = hWall;
+      ctx.strokeStyle = '#1c2233'; ctx.lineWidth = 2;
+      roundRect(-135, hy + 18, 22, 34 + hExtraH, 6); ctx.fill(); ctx.stroke();
+      roundRect(-31, hy + 18, 22, 34 + hExtraH, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = hRoof;
+      ctx.beginPath(); ctx.moveTo(-140, hy + 20); ctx.lineTo(-124, hy - 2); ctx.lineTo(-108, hy + 20); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-36, hy + 20); ctx.lineTo(-20, hy - 2); ctx.lineTo(-4, hy + 20); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+
+    // Chimney + gentle smoke puff (Lv 5+)
+    if (hLv >= 5) {
+      ctx.fillStyle = '#5f6c82';
+      ctx.fillRect(-102, hy - 34, 14, 24);
+      const puff = (now * 0.02) % 28;
+      ctx.fillStyle = `rgba(255,255,255,${Math.max(0, 0.7 - puff / 36)})`;
+      ctx.beginPath(); ctx.arc(-95, hy - 38 - puff, 5 + puff * 0.2, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Main cabin body
+    ctx.fillStyle = hWall;
+    ctx.strokeStyle = '#1c2233';
+    ctx.lineWidth = 2;
+    roundRect(-115, hy, 86, 52 + hExtraH, 10); ctx.fill(); ctx.stroke();
+
+    // Decorative roof
+    ctx.fillStyle = hRoof;
+    ctx.beginPath(); ctx.moveTo(-127, hy + 4); ctx.lineTo(-72, hy - 36); ctx.lineTo(-17, hy + 4); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Upper window (Lv 8+)
+    if (hLv >= 8) {
+      ctx.fillStyle = '#fff5cc';
+      roundRect(-84, hy + 10, 24, 16, 4); ctx.fill(); ctx.stroke();
+    }
+
+    // Warm door
+    ctx.fillStyle = hLv >= 20 ? '#ffbe2e' : '#fff5cc';
+    roundRect(-85, -32, 26, 32, 6); ctx.fill(); ctx.stroke();
+
+    // Flower box decoration (Lv 3+)
+    if (hLv >= 3) {
+      ctx.fillStyle = '#38c776';
+      roundRect(-108, -14, 18, 8, 3); ctx.fill();
+      ctx.fillStyle = '#ff6ea8';
+      ctx.beginPath(); ctx.arc(-104, -15, 3, 0, Math.PI * 2); ctx.arc(-95, -15, 3, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Twin porch lanterns (Lv 15+)
+    if (hLv >= 15) {
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.arc(-92, -24, 4.5, 0, Math.PI * 2); ctx.arc(-52, -24, 4.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Waving flag on roof (Lv 11+)
+    if (hLv >= 11) {
+      ctx.strokeStyle = '#1c2233'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(-72, hy - 36); ctx.lineTo(-72, hy - 62); ctx.stroke();
+      ctx.fillStyle = hLv >= 90 ? '#f472b6' : hLv >= 20 ? '#38e8ff' : '#ffbe2e';
+      const fw = Math.sin(now * 0.008) * 3;
+      ctx.beginPath(); ctx.moveTo(-72, hy - 62); ctx.lineTo(-50, hy - 54 + fw); ctx.lineTo(-72, hy - 46); ctx.closePath(); ctx.fill();
+    }
+
+    // Floating Golden Crown (Lv 50+)
+    if (hLv >= 50) {
+      const cy = hy - 74 + Math.sin(now * 0.005) * 4;
+      ctx.fillStyle = '#ffd65c';
+      ctx.strokeStyle = '#1c2233'; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-84, cy); ctx.lineTo(-84, cy - 12); ctx.lineTo(-77, cy - 6);
+      ctx.lineTo(-72, cy - 15); ctx.lineTo(-67, cy - 6); ctx.lineTo(-60, cy - 12);
+      ctx.lineTo(-60, cy); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    }
+
+    // Rising sparkles (Lv 20+; rainbow sparkles Lv 90+!)
+    if (hLv >= 20) {
+      const cols = hLv >= 90 ? ['#ff6ea8', '#38e8ff', '#fde047', '#a78bfa', '#4ade80'] : ['#fde047'];
+      const count = hLv >= 90 ? 5 : 3;
+      for (let i = 0; i < count; i++) {
+        ctx.fillStyle = cols[i % cols.length];
+        const sy = hy - 20 - ((now * 0.03 + i * 22) % 44);
+        const sx = -120 + i * 26 + Math.sin(now * 0.004 + i) * 6;
+        ctx.beginPath(); ctx.arc(sx, sy, 3.0, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // Home Level nameplate
+    ctx.fillStyle = '#1c2233';
+    roundRect(-92, hy - 10, 40, 15, 7); ctx.fill();
+    ctx.fillStyle = '#ffbe2e';
+    ctx.font = '900 10px ui-rounded, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`Lv ${hLv}`, -72, hy + 1);
+
+    // Welcoming Mine Entrance Arrow
+    if (player.y < 1) {
+      const arrowY = 18 + Math.sin(now * 0.007) * 5;
+      ctx.fillStyle = '#ffbe2e';
+      ctx.font = '900 18px ui-rounded, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('▼ DIG ▼', TILE / 2, arrowY);
+    }
+
+    // Grass strip
+    ctx.fillStyle = '#38c776';
+    ctx.fillRect(-HALF_COLS * TILE - 400, -10, WORLD_COLS * TILE + 800, 12);
+
+    const startX = Math.floor(camX / TILE) - 1;
+    const endX = Math.ceil((camX + w) / TILE) + 1;
+    const startY = Math.max(0, Math.floor(camY / TILE) - 1);
+    const endY = Math.ceil((camY + h) / TILE) + 1;
+    const lr = getLanternR();
+
+    for (let y = startY; y <= endY; y++) {
+      const b = biomeAt(y);
+      for (let x = startX; x <= endX; x++) {
+        const px = x * TILE, py = y * TILE;
+        const k = ckey(x, y);
+        const dist = Math.hypot(x - player.x, y - player.y);
+
+        if (!seen.has(k)) {
+          ctx.fillStyle = '#202642';
+          ctx.fillRect(px, py, TILE, TILE);
+          continue;
+        }
+
+        const c = getCell(x, y);
+        if (c.type === 'empty') {
+          ctx.fillStyle = b.bg;
+          ctx.fillRect(px, py, TILE, TILE);
+        } else if (c.type === 'wall') {
+          ctx.fillStyle = '#2d354d';
+          ctx.fillRect(px, py, TILE, TILE);
+        } else {
+          ctx.fillStyle = b.bg;
+          ctx.fillRect(px, py, TILE, TILE);
+          roundRect(px + 2, py + 2, TILE - 4, TILE - 4, 10);
+          ctx.fillStyle = (x + y) % 2 === 0 ? b.dirt : b.dark;
+          ctx.fill();
+          ctx.fillStyle = b.edge;
+          roundRect(px + 5, py + 4, TILE - 10, 8, 5);
+          ctx.fill();
+
+          if (c.type === 'ore') drawOreShape(px, py, ORES[c.ore], now);
+          else if (c.type === 'relic') {
+            const p = 1 + Math.sin(now * 0.008) * 0.12;
+            ctx.save();
+            ctx.translate(px + TILE / 2, py + TILE / 2);
+            ctx.scale(p, p);
+            ctx.fillStyle = c.relic.color;
+            ctx.globalAlpha = 0.28;
+            ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 1;
+            ctx.font = '24px serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(c.relic.emoji, 0, 1);
+            ctx.restore();
+          }
+
+          if (c.hp < c.maxHp) {
+            ctx.fillStyle = `rgba(20, 24, 38, ${0.42 * (1 - c.hp / c.maxHp)})`;
+            roundRect(px + 2, py + 2, TILE - 4, TILE - 4, 10);
+            ctx.fill();
+          }
+        }
+
+        if (dist > lr) {
+          const dim = Math.min(0.48, (dist - lr) * 0.12);
+          ctx.fillStyle = `rgba(28, 34, 64, ${dim})`;
+          ctx.fillRect(px, py, TILE, TILE);
+        }
+      }
+    }
+
+    if (sonarWave) {
+      sonarWave.r += dt * 15;
+      const a = Math.max(0, 1 - sonarWave.r / sonarWave.maxR);
+      ctx.save();
+      ctx.strokeStyle = `rgba(62, 198, 255, ${a})`;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(sonarWave.x * TILE + TILE / 2, sonarWave.y * TILE + TILE / 2, sonarWave.r * TILE, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      if (sonarWave.r >= sonarWave.maxR) sonarWave = null;
+    }
+
+    // Draw underground critters
+    for (const en of enemies) {
+      if (!seen.has(ckey(en.x, en.y))) continue;
+      const ex = en.drawX * TILE + TILE / 2;
+      const ey = en.drawY * TILE + TILE / 2 + Math.sin(now * 0.008 + en.x) * 3;
+      ctx.save();
+      ctx.translate(ex, ey);
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.beginPath(); ctx.ellipse(0, 14, 11, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = en.color;
+      ctx.strokeStyle = '#1c2233';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (en.kind === 'slime') {
+        ctx.arc(0, 3, 12, Math.PI, 0);
+        ctx.lineTo(12, 11); ctx.lineTo(-12, 11); ctx.closePath();
+      } else {
+        ctx.arc(0, 1, 11.5, 0, Math.PI * 2);
+      }
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = en.hi;
+      ctx.beginPath(); ctx.arc(-4, -3, 3, 0, Math.PI * 2); ctx.fill();
+      // Cute grumpy eyes
+      ctx.fillStyle = '#1c2233';
+      ctx.beginPath(); ctx.arc(-4, 2, 2.2, 0, Math.PI * 2); ctx.arc(4, 2, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // Explorer Character using active Skin!
+    const skin = activeSkin();
+    const plx = player.drawX * TILE + TILE / 2;
+    const ply = player.drawY * TILE + TILE / 2;
+    const glow = ctx.createRadialGradient(plx, ply, 4, plx, ply, lr * TILE * 0.85);
+    glow.addColorStop(0, 'rgba(255, 224, 115, 0.25)');
+    glow.addColorStop(1, 'rgba(255, 224, 115, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(plx, ply, lr * TILE * 0.85, 0, Math.PI * 2); ctx.fill();
+
+    const hop = Math.sin(player.bob) * 1.8;
+    const stride = Math.sin(player.bob * 1.6) * 3.5;
+    const scarfWave = Math.sin(now * 0.008) * 2.5;
+    const blinking = (now % 3400) < 120;
+    ctx.save();
+    ctx.translate(plx, ply + hop);
+    ctx.scale(player.facing, 1);
+
+    // Subtle forward headlamp beam cone
+    const beam = ctx.createLinearGradient(8, -7, 72, -4);
+    beam.addColorStop(0, 'rgba(255, 246, 179, 0.28)');
+    beam.addColorStop(1, 'rgba(255, 246, 179, 0)');
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.moveTo(8, -9);
+    ctx.lineTo(74, -26);
+    ctx.lineTo(74, 16);
+    ctx.lineTo(8, -4);
+    ctx.closePath();
+    ctx.fill();
+
+    // Soft ground shadow
+    ctx.fillStyle = 'rgba(18, 22, 38, 0.30)';
+    ctx.beginPath(); ctx.ellipse(0, 16.5 - hop * 0.5, 14, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Fluttering scarf tail
+    ctx.fillStyle = '#ff6b6b';
+    ctx.strokeStyle = '#1c2233';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-6, 4);
+    ctx.quadraticCurveTo(-18, 4 + scarfWave, -23, 10 + scarfWave * 0.7);
+    ctx.lineTo(-20, 14 + scarfWave * 0.7);
+    ctx.quadraticCurveTo(-14, 9 + scarfWave, -6, 8);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Cute backpack (shows a sparkling gem when carrying loot!)
+    ctx.fillStyle = '#4a5568';
+    roundRect(-17.5, -3, 9.5, 14, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = skin.helmet;
+    roundRect(-16, -1, 6.5, 5, 2); ctx.fill();
+    if (player.bag.length > 0) {
+      ctx.fillStyle = '#38e8ff';
+      ctx.beginPath(); ctx.arc(-13, -5, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(-14.2, -6.2, 1.2, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Animated little boots
+    ctx.fillStyle = '#5c3c28';
+    roundRect(-8.5 - stride * 0.4, 10.5, 7.5, 6.5, 3); ctx.fill(); ctx.stroke();
+    roundRect(1.5 + stride * 0.4, 10.5, 7.5, 6.5, 3); ctx.fill(); ctx.stroke();
+
+    // Cozy rounded suit torso + belt
+    ctx.fillStyle = skin.body;
+    roundRect(-11, 2, 22, 11, 5.5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#3b4256';
+    ctx.fillRect(-10.5, 7.5, 21, 3);
+    ctx.fillStyle = '#ffd65c';
+    roundRect(-1, 6.5, 5.5, 5, 1.5); ctx.fill();
+
+    // Cute round head with warm skin tone & outline
+    ctx.fillStyle = '#ffdfc4';
+    ctx.beginPath(); ctx.arc(0, -1, 11.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Rosy cheek, smile & expressive blinking eyes
+    ctx.fillStyle = 'rgba(255, 112, 148, 0.55)';
+    ctx.beginPath(); ctx.ellipse(6.5, 3.2, 2.8, 1.7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#1c2233';
+    ctx.lineWidth = 1.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(2.5, 2.8, 2.6, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+
+    if (blinking) {
+      ctx.fillStyle = '#1c2233';
+      ctx.fillRect(2.5, -1.6, 4.4, 1.6);
+      ctx.fillRect(-4.5, -1.6, 4.0, 1.6);
+    } else {
+      ctx.fillStyle = '#1c2233';
+      ctx.beginPath(); ctx.arc(4.8, -0.8, 2.4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-2.2, -0.8, 2.0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(5.6, -1.7, 0.9, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-1.6, -1.6, 0.7, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Polished miner helmet with rim, highlight & glowing headlamp
+    ctx.strokeStyle = '#1c2233';
+    ctx.lineWidth = 1.8;
+    ctx.fillStyle = skin.helmet;
+    ctx.beginPath(); ctx.arc(0, -5, 12.8, Math.PI, 0); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.beginPath(); ctx.ellipse(-4, -11, 5, 2.2, -0.35, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = skin.helmet;
+    ctx.beginPath(); ctx.ellipse(0, -4.5, 14.5, 3.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#364156';
+    roundRect(2.5, -12.5, 8.5, 7, 3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = skin.lamp;
+    ctx.beginPath(); ctx.arc(7.5, -9, 3.2, 0, Math.PI * 2); ctx.fill();
+
+    // Curved pickaxe with crisp outline & swing animation
+    const swing = player.swingTimer > 0 ? Math.sin((player.swingTimer / 0.16) * Math.PI) * 1.15 : 0;
+    ctx.save();
+    ctx.translate(7, 6);
+    ctx.rotate(swing - 0.35);
+    ctx.fillStyle = '#8c5a3c';
+    roundRect(0, -2, 15, 4, 2); ctx.fill();
+    ctx.strokeStyle = '#1c2233'; ctx.lineWidth = 1.3; ctx.stroke();
+    ctx.strokeStyle = '#e5edf7';
+    ctx.lineWidth = 4.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(9, 0, 8.2, -Math.PI * 0.44, Math.PI * 0.44);
+    ctx.stroke();
+    ctx.restore();
+    ctx.restore();
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 150 * dt;
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size / 2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.font = '900 13px ui-rounded, ui-sans-serif, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    for (let i = floaters.length - 1; i >= 0; i--) {
+      const f = floaters[i];
+      f.life -= dt;
+      if (f.life <= 0) { floaters.splice(i, 1); continue; }
+      f.y -= dt * 36;
+      ctx.globalAlpha = Math.min(1, f.life * 1.4);
+      ctx.fillStyle = '#1c2233'; ctx.fillText(f.text, f.x + 1, f.y + 1);
+      ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
+    requestAnimationFrame(frame);
+  }
+
+  resize();
+  revealAround(player.x, player.y, getLanternR());
+  syncHUD();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
