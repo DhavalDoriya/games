@@ -207,6 +207,68 @@
     z-index: 11;
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
   }
+  @media (min-width: 768px) {
+    .top-o2-bar {
+      left: auto;
+      right: 16px;
+      top: 12px;
+      width: 240px;
+      height: 24px;
+    }
+    .hud-top {
+      top: 12px;
+    }
+    .hud-top > div:last-child {
+      margin-top: 30px;
+    }
+  }
+  /* Hide on-screen D-Pad joystick on desktop unless user enables it */
+  @media (hover: hover) and (pointer: fine) {
+    body:not(.show-dpad) .dpad {
+      display: none !important;
+    }
+  }
+  /* Clean compact HUD layout for mobile */
+  @media (max-width: 767px) {
+    .back-btn {
+      top: calc(max(6px, env(safe-area-inset-top)) + 30px) !important;
+      left: max(8px, env(safe-area-inset-left)) !important;
+      padding: 6px 10px !important;
+      font-size: 11px !important;
+    }
+    .hud-top {
+      top: calc(max(6px, env(safe-area-inset-top)) + 30px) !important;
+      left: 78px !important;
+      right: max(8px, env(safe-area-inset-right)) !important;
+      gap: 4px !important;
+    }
+    .hud-cluster {
+      gap: 4px !important;
+      flex-wrap: nowrap !important;
+    }
+    .chip {
+      padding: 4px 7px !important;
+      font-size: 11px !important;
+      gap: 3px !important;
+    }
+    .chip-icon {
+      width: 17px !important;
+      height: 17px !important;
+      font-size: 10px !important;
+    }
+    .sound-pill {
+      width: 28px !important;
+      height: 28px !important;
+      font-size: 12px !important;
+    }
+    .sub-hud {
+      top: calc(max(6px, env(safe-area-inset-top)) + 68px) !important;
+    }
+    .sub-pill {
+      font-size: 11px !important;
+      padding: 4px 10px !important;
+    }
+  }
   .top-o2-bar .air-fill {
     height: 100%;
     width: 100%;
@@ -265,7 +327,7 @@
   .hud-top {
     position: absolute;
     top: calc(max(6px, env(safe-area-inset-top)) + 26px);
-    left: max(10px, env(safe-area-inset-left));
+    left: calc(max(10px, env(safe-area-inset-left)) + 98px);
     right: max(10px, env(safe-area-inset-right));
     display: flex;
     align-items: flex-start;
@@ -395,25 +457,31 @@
 
   .toast {
     position: absolute;
-    top: calc(max(10px, env(safe-area-inset-top)) + 84px);
+    top: calc(max(10px, env(safe-area-inset-top)) + 126px);
     left: 50%;
-    transform: translateX(-50%) translateY(-10px) scale(0.95);
-    background: #fff;
+    transform: translateX(-50%) translateY(-14px) scale(0.88);
+    background: linear-gradient(135deg, #fffdf4 0%, #fff4cc 100%);
     color: var(--ink);
     border: 3px solid var(--gold);
-    border-radius: 999px;
-    padding: 8px 18px;
-    font-size: 13px;
-    font-weight: 800;
-    box-shadow: var(--shadow);
+    border-bottom-width: 5px;
+    border-radius: 20px;
+    padding: 13px 26px;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.01em;
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.42), 0 0 0 4px rgba(255, 190, 46, 0.22);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.2, 1.35, 0.4, 1);
     z-index: 60;
     max-width: 90vw;
     text-align: center;
+    white-space: nowrap;
   }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
 
   /* Left-Side Vertical Dock (keeps center open & D-Pad on right) */
   .dock {
@@ -457,6 +525,7 @@
   .dock-btn:focus-visible { outline: 3px solid #1c2233; outline-offset: 2px; }
 
   .dock-btn.ping  { background: linear-gradient(180deg, #56d6ff, #1da4e6); box-shadow: 0 4px 0 #137cb0; }
+  .dock-btn.bomb  { background: linear-gradient(180deg, #ff7b54, #c93b2b); box-shadow: 0 4px 0 #94261a; }
   .dock-btn.shop  { background: linear-gradient(180deg, #ffd147, #ffa617); box-shadow: 0 4px 0 #cf7d00; color: #362200; }
   .dock-btn.skins { background: linear-gradient(180deg, #ff7ab8, #f2418b); box-shadow: 0 4px 0 #bd2463; }
   .dock-btn.book  { background: linear-gradient(180deg, #b58cff, #7f52f5); box-shadow: 0 4px 0 #5b32c4; }
@@ -718,6 +787,7 @@
       <div class="title-badge">ENDLESS DIGGING ADVENTURE</div>
       <h1 class="title-logo">DEEPVEIN</h1>
       <p class="title-sub">Dig deep, find glowing treasures &amp; upgrade!</p>
+      <div class="sub-pill" id="titleBestBadge" style="margin-top:8px; pointer-events:none; font-size:13px;">🏆 Best: 0m</div>
     </div>
     <div class="title-bottom">
       <div class="title-actions">
@@ -729,6 +799,31 @@
         <span>👆 Swipe / D-Pad</span>
         <span>⌨️ WASD / Arrows</span>
         <span>📡 Ping</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Background Music -->
+  <audio id="bgm" src="./deepvein-bgm.mp3" loop preload="auto"></audio>
+
+  <!-- How to Play Modal -->
+  <div class="overlay" id="helpOverlay" aria-hidden="true">
+    <div style="width:100%; max-width:440px; background:#ffffff; color:#1c2233; border:3px solid #d7e1f5; border-radius:24px; padding:22px 24px; box-shadow:0 24px 60px rgba(15,23,42,0.45); text-align:left;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; padding-bottom:10px; border-bottom:2px solid #eef2ff;">
+        <div style="font-size:20px; font-weight:900; color:#1c2233;">❓ How to Play</div>
+        <button class="close-btn" id="closeHelpBtn" aria-label="Close" style="position:static;">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px; font-size:14px; line-height:1.5; color:#334155;">
+        <div><strong>🎮 Move &amp; Dig:</strong> Use <b>WASD / Arrow Keys</b> on desktop, or the <b>D-Pad / Swipe</b> on mobile.</div>
+        <div><strong>💨 Watch Your O₂:</strong> Return to the surface before your oxygen runs out to bank your gems safely!</div>
+        <div><strong>🪙 Collect &amp; Upgrade:</strong> Dig up glowing ores &amp; rare relics, sell them at the surface, and upgrade your pickaxe, bag, lamp &amp; air tank in the <b>Shop</b>.</div>
+        <div><strong>📡 Ping:</strong> Use <b>PING</b> on the left dock to reveal hidden treasures nearby through solid rock.</div>
+        <div><strong>🪨 Boulders:</strong> Deeper layers spawn solid boulders you'll need to dig around.</div>
+        <div><strong>🎵 Audio:</strong> Use <b>🎵</b> for music and <b>🔊</b> for sound effects independently.</div>
+        <label style="display:flex; align-items:center; gap:10px; margin-top:6px; padding-top:12px; border-top:2px solid #eef2ff; cursor:pointer; font-weight:800; color:#1c2233;">
+          <input type="checkbox" id="dpadToggle" style="width:18px; height:18px; accent-color:#168ac4; cursor:pointer;" />
+          <span>Show on-screen D-Pad controls</span>
+        </label>
       </div>
     </div>
   </div>
@@ -748,7 +843,11 @@
       <div class="chip"><span class="chip-icon bag">🎒</span><span id="bagVal">0/12</span></div>
       <div class="chip"><span class="chip-icon depth">⬇️</span><span id="depthVal">0m</span></div>
     </div>
-    <button class="sound-pill" id="soundBtn" aria-label="Toggle Sound">🔊</button>
+    <div style="display:flex; align-items:center; gap:6px; pointer-events:auto;">
+      <button class="sound-pill" id="helpBtn" aria-label="How to Play" title="How to Play">❓</button>
+      <button class="sound-pill" id="musicBtn" aria-label="Toggle Music" title="Toggle Music">🎵</button>
+      <button class="sound-pill" id="soundBtn" aria-label="Toggle Sound" title="Toggle Sound Effects">🔊</button>
+    </div>
   </div>
 
   <div class="sub-hud">
@@ -766,6 +865,7 @@
 
   <nav class="dock" aria-label="Game actions">
     <button class="dock-btn ping"  id="sonarBtn"><span class="ic">📡</span><span id="sonarLbl">PING</span></button>
+    <button class="dock-btn bomb"  id="bombBtn" style="display:none;"><span class="ic">💣</span><span id="bombLbl">BOMB</span></button>
     <button class="dock-btn shop"  id="shopBtn" style="display:none;"><span class="ic">🛠️</span><span>SHOP</span><span class="badge-dot" id="shopBadge"></span></button>
     <button class="dock-btn skins" id="skinsBtn" style="display:none;"><span class="ic">👕</span><span>SKINS</span></button>
     <button class="dock-btn book"  id="bookBtn"><span class="ic">📖</span><span>BOOK</span></button>
@@ -1084,9 +1184,14 @@
 
     const r = hash2(save.seed, x, y);
     const r2 = hash2(save.seed + 7919, x, y);
+    const r3 = hash2(save.seed + 31337, x, y);
     const baseHp = 1 + Math.floor(y / 30);
 
-    if (y > 3 && r > 0.90) {
+    // Random unbreakable boulder obstacles that grow more frequent deeper underground
+    const boulderChance = y >= 5 ? 0.03 + Math.min(0.08, (y - 5) * 0.0008) : 0;
+    if (y >= 5 && r3 < boulderChance) {
+      c = { type: 'wall', boulder: true, hp: 99999, maxHp: 99999 };
+    } else if (y > 3 && r > 0.90) {
       c = { type: 'empty' };
     } else if (y >= 4 && r2 > 0.985) {
       const pool = RELICS.filter(rl => y >= rl.minDepth);
@@ -1293,11 +1398,21 @@
            document.getElementById('confirmHomeOverlay').classList.contains('show');
   }
 
+  const bgm = document.getElementById('bgm');
+  bgm.volume = 0.35;
+  let musicEnabled = true;
+  function playBgm() {
+    if (musicEnabled && bgm.paused) {
+      bgm.play().catch(() => {});
+    }
+  }
+
   document.getElementById('startBtn').addEventListener('click', () => {
     gameStarted = true;
     document.getElementById('gameShell').classList.remove('title-mode');
     document.getElementById('titleOverlay').classList.add('hidden');
     audio.buy();
+    playBgm();
     syncHUD();
   });
   document.getElementById('titleShopBtn').addEventListener('click', openShop);
@@ -1419,6 +1534,13 @@
     document.getElementById('depthVal').textContent = `${d}m`;
     const b = player.y < 0 ? { emoji: '☀️', label: 'Sunny Meadow' } : biomeAt(d);
     document.getElementById('biomePill').textContent = `${b.emoji} ${b.label} · ${d}m`;
+    const bombLbl = document.getElementById('bombLbl');
+    if (bombLbl) {
+      const bCount = save.bombs ?? 2;
+      bombLbl.textContent = bCount > 0 ? `BOMB (${bCount})` : '150g';
+    }
+    const bestEl = document.getElementById('titleBestBadge');
+    if (bestEl) bestEl.textContent = `🏆 Best: ${save.bestDepth}m`;
     document.getElementById('goalPill').textContent = `🎯 Goal: ${save.nextGoal}m`;
     document.getElementById('shopBadge').classList.toggle('show', canAffordAny());
 
@@ -1679,6 +1801,74 @@
   });
   document.getElementById('cancelHomeBtn').addEventListener('click', () => confirmHomeOv.classList.remove('show'));
   document.getElementById('confirmHomeBtn').addEventListener('click', returnToStartScreen);
+  document.getElementById('bombBtn').addEventListener('click', () => {
+    if (!gameStarted || modalOpen()) return;
+    if (save.bombs === undefined) save.bombs = 2;
+    const cost = 150;
+    const targets = [];
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (dx === 0 && dy === 0) continue;
+        const tx = player.x + dx, ty = player.y + dy;
+        if (ty < 0 || tx < -HALF_COLS || tx >= HALF_COLS) continue;
+        const c = getCell(tx, ty);
+        if (c && c.type !== 'empty' && (c.boulder || c.type !== 'wall')) {
+          targets.push({ x: tx, y: ty, boulder: !!c.boulder });
+        }
+      }
+    }
+    if (!targets.length) {
+      showToast('💣 Nothing to blast nearby!', 1600);
+      return;
+    }
+    if (save.bombs > 0) {
+      save.bombs--;
+    } else if (save.gold >= cost) {
+      save.gold -= cost;
+    } else {
+      showToast(`💣 Need ${cost}g for dynamite!`, 1800);
+      return;
+    }
+    for (const t of targets) {
+      cells.set(ckey(t.x, t.y), { type: 'empty' });
+      spawnParticles(t.x, t.y, t.boulder ? '#64748b' : '#b07850', 10);
+      spawnParticles(t.x, t.y, '#ffbe2e', 5);
+    }
+    shake = 12;
+    audio.dig();
+    showToast(`💥 Blasted ${targets.length} block${targets.length > 1 ? 's' : ''}!`, 1800);
+    persist();
+    syncHUD();
+  });
+  const dpadToggle = document.getElementById('dpadToggle');
+  if (dpadToggle) {
+    dpadToggle.checked = localStorage.getItem('dv_show_dpad') === '1';
+    if (dpadToggle.checked) document.body.classList.add('show-dpad');
+    dpadToggle.addEventListener('change', () => {
+      document.body.classList.toggle('show-dpad', dpadToggle.checked);
+      try { localStorage.setItem('dv_show_dpad', dpadToggle.checked ? '1' : '0'); } catch {}
+    });
+  }
+  const helpOv = document.getElementById('helpOverlay');
+  document.getElementById('helpBtn').addEventListener('click', () => {
+    helpOv.classList.add('show');
+  });
+  document.getElementById('closeHelpBtn').addEventListener('click', () => {
+    helpOv.classList.remove('show');
+  });
+  helpOv.addEventListener('click', (e) => {
+    if (e.target === helpOv) helpOv.classList.remove('show');
+  });
+  document.getElementById('musicBtn').addEventListener('click', (e) => {
+    musicEnabled = !musicEnabled;
+    e.currentTarget.style.opacity = musicEnabled ? '1' : '0.5';
+    e.currentTarget.textContent = musicEnabled ? '🎵' : '🚫';
+    if (musicEnabled) {
+      if (gameStarted) playBgm();
+    } else {
+      bgm.pause();
+    }
+  });
   document.getElementById('soundBtn').addEventListener('click', (e) => {
     audio.enabled = !audio.enabled;
     e.currentTarget.textContent = audio.enabled ? '🔊' : '🔇';
@@ -1896,7 +2086,7 @@
       sky.addColorStop(0, '#38b6ff'); sky.addColorStop(0.65, '#8ee3ff'); sky.addColorStop(1, '#d8f7ff');
     }
     ctx.fillStyle = sky;
-    ctx.fillRect(-HALF_COLS * TILE - 400, -460, WORLD_COLS * TILE + 800, 460);
+    ctx.fillRect(-HALF_COLS * TILE - 1800, -460, WORLD_COLS * TILE + 3600, 460);
 
     // Rainbow Arc (Lv 20–24)
     if (weatherIdx === 4) {
@@ -1946,6 +2136,34 @@
       ctx.fill();
     }
 
+    // Ambient surface wildlife: drifting birds in the sky
+    ctx.strokeStyle = 'rgba(30, 41, 59, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 4; i++) {
+      const bx = -600 + ((i * 340 + now * (0.028 + i * 0.004)) % 1400);
+      const by = -230 - (i % 2) * 42 + Math.sin(now * 0.003 + i) * 6;
+      const flap = Math.sin(now * 0.012 + i * 2) * 4;
+      ctx.beginPath();
+      ctx.moveTo(bx - 8, by + flap);
+      ctx.quadraticCurveTo(bx - 3, by - 4, bx, by);
+      ctx.quadraticCurveTo(bx + 3, by - 4, bx + 8, by + flap);
+      ctx.stroke();
+    }
+
+    // Ambient surface wildlife: fluttering butterflies near the jungle side
+    const bfColors = ['#fde047', '#38bdf8', '#f472b6'];
+    for (let i = 0; i < 3; i++) {
+      const fx = 210 + i * 115 + Math.sin(now * 0.0018 + i * 1.7) * 26;
+      const fy = -34 - (i % 2) * 18 + Math.cos(now * 0.0032 + i) * 10;
+      const wing = Math.abs(Math.sin(now * 0.016 + i)) * 4 + 1.5;
+      ctx.fillStyle = bfColors[i % bfColors.length];
+      ctx.beginPath();
+      ctx.ellipse(fx - 2.5, fy, wing, 3.2, -0.3, 0, Math.PI * 2);
+      ctx.ellipse(fx + 2.5, fy, wing, 3.2, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     // Weather particles (leaves Lv 5–9, rain Lv 15–19, snow Lv 25–29)
     if (weatherIdx === 1) {
       ctx.fillStyle = '#4ade80';
@@ -1970,16 +2188,279 @@
       }
     }
 
+    // Left Side: Layered Snow-Capped Mountains (also forms the natural left boundary at -HALF_COLS*TILE)
+    const mtnPeaks = [
+      { x: -2100, w: 460, h: 320, rock: '#4b5e78', shade: '#334257', snow: true },
+      { x: -1820, w: 400, h: 290, rock: '#526580', shade: '#394a61', snow: true },
+      { x: -1580, w: 360, h: 265, rock: '#5b6f8a', shade: '#405168', snow: true },
+      { x: -1380, w: 340, h: 235, rock: '#647894', shade: '#465870', snow: true },
+      { x: -1240, w: 380, h: 270, rock: '#526580', shade: '#394a61', snow: true },
+      { x: -980,  w: 340, h: 245, rock: '#5b6f8a', shade: '#405168', snow: true },
+      { x: -790,  w: 310, h: 220, rock: '#647894', shade: '#465870', snow: true },
+      { x: -640,  w: 300, h: 250, rock: '#5c6f89', shade: '#415269', snow: true },
+      { x: -450,  w: 260, h: 215, rock: '#697d99', shade: '#4b5d76', snow: true },
+      { x: -300,  w: 220, h: 175, rock: '#788ca8', shade: '#556782', snow: true },
+      { x: -190,  w: 175, h: 130, rock: '#8598b3', shade: '#60738f', snow: false },
+    ];
+    for (const p of mtnPeaks) {
+      // Left sunlit face
+      ctx.fillStyle = p.rock;
+      ctx.beginPath();
+      ctx.moveTo(p.x - p.w * 0.5, 0);
+      ctx.lineTo(p.x, -p.h);
+      ctx.lineTo(p.x + p.w * 0.08, 0);
+      ctx.closePath();
+      ctx.fill();
+      // Right shaded face
+      ctx.fillStyle = p.shade;
+      ctx.beginPath();
+      ctx.moveTo(p.x, -p.h);
+      ctx.lineTo(p.x + p.w * 0.5, 0);
+      ctx.lineTo(p.x + p.w * 0.08, 0);
+      ctx.closePath();
+      ctx.fill();
+      // Snow cap
+      if (p.snow) {
+        ctx.fillStyle = '#f1f6fc';
+        ctx.beginPath();
+        ctx.moveTo(p.x, -p.h);
+        ctx.lineTo(p.x - p.w * 0.16, -p.h * 0.68);
+        ctx.lineTo(p.x - p.w * 0.07, -p.h * 0.62);
+        ctx.lineTo(p.x + p.w * 0.01, -p.h * 0.7);
+        ctx.lineTo(p.x + p.w * 0.11, -p.h * 0.62);
+        ctx.lineTo(p.x + p.w * 0.17, -p.h * 0.68);
+        ctx.closePath();
+        ctx.fill();
+        // Snow shade
+        ctx.fillStyle = '#d3e1f2';
+        ctx.beginPath();
+        ctx.moveTo(p.x, -p.h);
+        ctx.lineTo(p.x + p.w * 0.01, -p.h * 0.7);
+        ctx.lineTo(p.x + p.w * 0.11, -p.h * 0.62);
+        ctx.lineTo(p.x + p.w * 0.17, -p.h * 0.68);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+    // Alpine pine trees along left mountain base
+    const pines = [
+      { x: -1160, h: 66 }, { x: -1095, h: 52 }, { x: -1025, h: 72 }, { x: -955, h: 58 },
+      { x: -890, h: 68 }, { x: -820, h: 54 }, { x: -760, h: 70 }, { x: -690, h: 58 },
+      { x: -620, h: 72 }, { x: -555, h: 56 }, { x: -490, h: 68 }, { x: -445, h: 52 },
+      { x: -405, h: 74 }, { x: -355, h: 58 }, { x: -310, h: 64 }, { x: -265, h: 48 },
+      { x: -225, h: 56 },
+    ];
+    for (const t of pines) {
+      ctx.fillStyle = '#5c4033';
+      ctx.fillRect(t.x - 3, -16, 6, 16);
+      for (let tier = 0; tier < 3; tier++) {
+        const y = -16 - tier * (t.h * 0.24);
+        const w = (22 - tier * 5);
+        ctx.fillStyle = tier === 0 ? '#1e5f45' : tier === 1 ? '#267353' : '#2f8a64';
+        ctx.beginPath();
+        ctx.moveTo(t.x, y - t.h * 0.36);
+        ctx.lineTo(t.x - w, y);
+        ctx.lineTo(t.x + w, y);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    // Right Side: Lush Layered Jungle (also forms the natural right boundary at +HALF_COLS*TILE)
+    // Distant misty jungle ridge
+    ctx.fillStyle = '#2d8a68';
+    ctx.beginPath();
+    ctx.moveTo(140, 0);
+    ctx.quadraticCurveTo(240, -95, 340, -55);
+    ctx.quadraticCurveTo(440, -135, 560, -70);
+    ctx.quadraticCurveTo(680, -130, 820, -68);
+    ctx.quadraticCurveTo(960, -140, 1120, -72);
+    ctx.quadraticCurveTo(1260, -125, 1400, -75);
+    ctx.quadraticCurveTo(1560, -145, 1740, -80);
+    ctx.quadraticCurveTo(1920, -160, 2180, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Jungle palm & broadleaf trees
+    const jungleTrees = [
+      { x: 185, h: 92, bend: -10, r: 28, c: '#1f7a4c', c2: '#2e9e62' },
+      { x: 245, h: 128, bend: 16, r: 34, c: '#166534', c2: '#22c55e' },
+      { x: 315, h: 108, bend: -14, r: 30, c: '#15803d', c2: '#34d399' },
+      { x: 390, h: 142, bend: 20, r: 38, c: '#14532d', c2: '#22a06b' },
+      { x: 470, h: 118, bend: -12, r: 34, c: '#166534', c2: '#2ec47b' },
+      { x: 550, h: 136, bend: 18, r: 36, c: '#14532d', c2: '#1f9d5f' },
+      { x: 640, h: 124, bend: -16, r: 35, c: '#166534', c2: '#28b36d' },
+      { x: 730, h: 146, bend: 18, r: 39, c: '#14532d', c2: '#22c55e' },
+      { x: 825, h: 118, bend: -14, r: 33, c: '#15803d', c2: '#34d399' },
+      { x: 920, h: 138, bend: 16, r: 37, c: '#14532d', c2: '#22a06b' },
+      { x: 1015, h: 126, bend: -12, r: 34, c: '#166534', c2: '#2ec47b' },
+      { x: 1110, h: 144, bend: 20, r: 38, c: '#14532d', c2: '#1f9d5f' },
+      { x: 1210, h: 122, bend: -15, r: 35, c: '#15803d', c2: '#34d399' },
+      { x: 1520, h: 155, bend: -14, r: 44, c: '#14532d', c2: '#22c55e' },
+      { x: 1600, h: 185, bend: 18, r: 52, c: '#0f4424', c2: '#1f9d5f' },
+      { x: 1690, h: 165, bend: -12, r: 46, c: '#166534', c2: '#2ec47b' },
+      { x: 1785, h: 195, bend: 16, r: 54, c: '#0f4424', c2: '#22a06b' },
+      { x: 1885, h: 170, bend: -18, r: 48, c: '#14532d', c2: '#34d399' },
+      { x: 1985, h: 180, bend: 14, r: 50, c: '#15803d', c2: '#22c55e' },
+    ];
+    for (const jt of jungleTrees) {
+      const topX = jt.x + jt.bend;
+      const topY = -jt.h;
+      // Curved trunk
+      ctx.strokeStyle = '#5c4033';
+      ctx.lineWidth = 9;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(jt.x, 0);
+      ctx.quadraticCurveTo(jt.x + jt.bend * 0.3, -jt.h * 0.5, topX, topY);
+      ctx.stroke();
+      // Hanging vine
+      ctx.strokeStyle = '#2ecc71';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(topX + 8, topY + 6);
+      ctx.quadraticCurveTo(topX + 14 + Math.sin(now * 0.002 + jt.x) * 4, topY + 34, topX + 10, topY + 58);
+      ctx.stroke();
+      // Layered foliage crown
+      ctx.fillStyle = jt.c;
+      ctx.beginPath();
+      ctx.arc(topX - jt.r * 0.48, topY + 4, jt.r * 0.72, 0, Math.PI * 2);
+      ctx.arc(topX + jt.r * 0.48, topY + 6, jt.r * 0.68, 0, Math.PI * 2);
+      ctx.arc(topX, topY - jt.r * 0.18, jt.r * 0.85, 0, Math.PI * 2);
+      ctx.fill();
+      // Highlighted leaf tufts
+      ctx.fillStyle = jt.c2;
+      ctx.beginPath();
+      ctx.arc(topX - jt.r * 0.18, topY - jt.r * 0.25, jt.r * 0.52, 0, Math.PI * 2);
+      ctx.arc(topX + jt.r * 0.26, topY - jt.r * 0.08, jt.r * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Low jungle ferns & bushes along right foreground
+    const bushes = [160, 215, 285, 355, 430, 505, 585, 670, 755, 845, 935, 1025, 1120, 1215];
+    for (const bx of bushes) {
+      ctx.fillStyle = '#1b8a5a';
+      ctx.beginPath();
+      ctx.arc(bx, -6, 18, Math.PI, 0);
+      ctx.arc(bx + 16, -4, 14, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = '#34d399';
+      ctx.beginPath();
+      ctx.arc(bx - 4, -10, 8, Math.PI, 0);
+      ctx.fill();
+    }
+
     // Hills
     ctx.fillStyle = '#5cd68d';
     ctx.beginPath();
-    ctx.moveTo(-HALF_COLS * TILE - 400, 0);
-    for (let x = -HALF_COLS * TILE - 400; x <= HALF_COLS * TILE + 400; x += 220) {
+    ctx.moveTo(-HALF_COLS * TILE - 1800, 0);
+    for (let x = -HALF_COLS * TILE - 1800; x <= HALF_COLS * TILE + 1800; x += 220) {
       ctx.quadraticCurveTo(x + 110, -70, x + 220, 0);
     }
-    ctx.lineTo(HALF_COLS * TILE + 400, 20);
-    ctx.lineTo(-HALF_COLS * TILE - 400, 20);
+    ctx.lineTo(HALF_COLS * TILE + 1800, 20);
+    ctx.lineTo(-HALF_COLS * TILE - 1800, 20);
     ctx.fill();
+
+    // Foreground pathway blockers right at both mine edges (realistic rock cliff & dense jungle)
+    const leftEdge = -HALF_COLS * TILE;
+    const rightEdge = HALF_COLS * TILE;
+
+    // Left: Faceted mossy boulder cliff with realistic lighting & weathered sign
+    const rockGrad = ctx.createLinearGradient(leftEdge - 105, -62, leftEdge, 2);
+    rockGrad.addColorStop(0, '#64748b');
+    rockGrad.addColorStop(0.55, '#475569');
+    rockGrad.addColorStop(1, '#2d3748');
+    ctx.fillStyle = rockGrad;
+    ctx.beginPath();
+    ctx.moveTo(leftEdge + 6, 2);
+    ctx.lineTo(leftEdge - 4, -22);
+    ctx.lineTo(leftEdge - 24, -40);
+    ctx.lineTo(leftEdge - 44, -56);
+    ctx.lineTo(leftEdge - 72, -62);
+    ctx.lineTo(leftEdge - 98, -36);
+    ctx.lineTo(leftEdge - 114, 2);
+    ctx.closePath();
+    ctx.fill();
+    // Sunlit rock facets
+    ctx.fillStyle = 'rgba(203, 213, 225, 0.28)';
+    ctx.beginPath();
+    ctx.moveTo(leftEdge - 44, -56);
+    ctx.lineTo(leftEdge - 24, -40);
+    ctx.lineTo(leftEdge - 36, -18);
+    ctx.lineTo(leftEdge - 58, -30);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.34)';
+    ctx.beginPath();
+    ctx.moveTo(leftEdge - 44, -56);
+    ctx.lineTo(leftEdge - 72, -62);
+    ctx.lineTo(leftEdge - 86, -24);
+    ctx.lineTo(leftEdge - 58, -30);
+    ctx.closePath();
+    ctx.fill();
+    // Mossy tufts on rocks
+    ctx.fillStyle = '#3f8a4d';
+    ctx.beginPath();
+    ctx.arc(leftEdge - 42, -52, 8, Math.PI, 0);
+    ctx.arc(leftEdge - 22, -37, 7, Math.PI, 0);
+    ctx.arc(leftEdge - 70, -58, 9, Math.PI, 0);
+    ctx.fill();
+    // Weathered wooden warning sign
+    ctx.fillStyle = '#5c3a21';
+    ctx.fillRect(leftEdge - 12, -40, 5, 40);
+    ctx.fillStyle = '#c88d4b';
+    ctx.strokeStyle = '#4a2e16';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(leftEdge - 24, -52, 28, 16);
+    ctx.strokeRect(leftEdge - 24, -52, 28, 16);
+    ctx.fillStyle = '#3b2410';
+    ctx.font = 'bold 10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('⛔', leftEdge - 10, -40);
+
+    // Right: Textured jungle trunks, roots, hanging vines & layered tropical foliage
+    const barkGrad = ctx.createLinearGradient(rightEdge + 8, 0, rightEdge + 36, 0);
+    barkGrad.addColorStop(0, '#6b4423');
+    barkGrad.addColorStop(0.5, '#4e3119');
+    barkGrad.addColorStop(1, '#33200f');
+    ctx.fillStyle = barkGrad;
+    ctx.fillRect(rightEdge + 12, -74, 16, 74);
+    ctx.fillRect(rightEdge + 44, -92, 20, 92);
+    // Flared roots
+    ctx.beginPath();
+    ctx.moveTo(rightEdge + 12, -16);
+    ctx.quadraticCurveTo(rightEdge + 2, -6, rightEdge - 2, 2);
+    ctx.lineTo(rightEdge + 34, 2);
+    ctx.quadraticCurveTo(rightEdge + 30, -6, rightEdge + 28, -16);
+    ctx.closePath();
+    ctx.fill();
+    // Layered dark-to-bright jungle canopy
+    ctx.fillStyle = '#0f3d23';
+    ctx.beginPath();
+    ctx.arc(rightEdge + 20, -20, 26, Math.PI, 0);
+    ctx.arc(rightEdge + 56, -30, 36, Math.PI, 0);
+    ctx.arc(rightEdge + 92, -22, 30, Math.PI, 0);
+    ctx.lineTo(rightEdge + 122, 2);
+    ctx.lineTo(rightEdge - 4, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#166534';
+    ctx.beginPath();
+    ctx.arc(rightEdge + 16, -24, 18, Math.PI, 0);
+    ctx.arc(rightEdge + 52, -36, 24, Math.PI, 0);
+    ctx.arc(rightEdge + 84, -28, 20, Math.PI, 0);
+    ctx.fill();
+    ctx.fillStyle = '#22c55e';
+    ctx.beginPath();
+    ctx.arc(rightEdge + 14, -30, 10, Math.PI, 0);
+    ctx.arc(rightEdge + 48, -44, 13, Math.PI, 0);
+    ctx.fill();
+    // Gently swaying vine
+    ctx.strokeStyle = '#4ade80';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(rightEdge + 22, -74);
+    ctx.quadraticCurveTo(rightEdge + 30 + Math.sin(now * 0.002) * 5, -42, rightEdge + 24, -14);
+    ctx.stroke();
 
     // Evolving Home Base Cabin (distinct colors for every level 1–10 + tiers up to 100+!)
     const hLv = homeState().level;
@@ -2131,6 +2612,32 @@
         const k = ckey(x, y);
         const dist = Math.hypot(x - player.x, y - player.y);
 
+        if (x < -HALF_COLS || x >= HALF_COLS) {
+          // Solid bedrock wall blocks on both underground sides
+          const hVal = hash2(save.seed, x, y);
+          ctx.fillStyle = '#1d2438';
+          ctx.fillRect(px, py, TILE, TILE);
+          roundRect(px + 2, py + 2, TILE - 4, TILE - 4, 8);
+          ctx.fillStyle = hVal > 0.66 ? '#3a4563' : hVal > 0.33 ? '#323c57' : '#2a334b';
+          ctx.fill();
+          // Top rock highlight
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+          roundRect(px + 5, py + 4, TILE - 10, 8, 4);
+          ctx.fill();
+          // Bottom bevel shadow
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
+          roundRect(px + 5, py + TILE - 11, TILE - 10, 6, 3);
+          ctx.fill();
+          // Occasional stone speck/crack
+          if (hVal > 0.72) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.beginPath();
+            ctx.arc(px + TILE * (0.3 + (hVal % 0.4)), py + TILE * 0.55, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          continue;
+        }
+
         if (!seen.has(k)) {
           ctx.fillStyle = '#202642';
           ctx.fillRect(px, py, TILE, TILE);
@@ -2142,8 +2649,27 @@
           ctx.fillStyle = b.bg;
           ctx.fillRect(px, py, TILE, TILE);
         } else if (c.type === 'wall') {
-          ctx.fillStyle = '#2d354d';
-          ctx.fillRect(px, py, TILE, TILE);
+          if (c.boulder) {
+            // Chunky solid boulder obstacle inside the mine
+            ctx.fillStyle = b.bg;
+            ctx.fillRect(px, py, TILE, TILE);
+            const cx = px + TILE * 0.5, cy = py + TILE * 0.52;
+            ctx.fillStyle = '#334155';
+            ctx.beginPath();
+            ctx.arc(cx, cy, TILE * 0.42, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#475569';
+            ctx.beginPath();
+            ctx.arc(cx - 2, cy - 3, TILE * 0.34, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#64748b';
+            ctx.beginPath();
+            ctx.arc(cx - 6, cy - 7, TILE * 0.16, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = '#2d354d';
+            ctx.fillRect(px, py, TILE, TILE);
+          }
         } else {
           ctx.fillStyle = b.bg;
           ctx.fillRect(px, py, TILE, TILE);
